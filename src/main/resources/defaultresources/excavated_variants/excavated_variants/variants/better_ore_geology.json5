@@ -21,24 +21,6 @@
       "orename": []
     },
     {
-      "id": "ironstone",
-      "stone": [
-        "stone",
-        "deepslate"
-      ],
-      "block_id": [
-        "better_ore_geology:ironstone",
-        "better_ore_geology:deepslate_ironstone"
-      ],
-      "lang": {
-        "en_us": "Ironstone Margin"
-      },
-      "types": [
-        "stone", "better_ore_geology_subwild_lining", "geological_wasteland"
-      ],
-      "orename": []
-    },
-    {
       "id": "copper_bloom",
       "stone": [
         "stone",

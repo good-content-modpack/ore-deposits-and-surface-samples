@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 
 /** Whole-block appearance only. The caller decides the role from the placement footprint. */
 public final class ExposureField {
-    public static final List<String> FAMILIES = List.of("coal_measures", "ironstone", "copper_bloom",
+    public static final List<String> FAMILIES = List.of("coal_measures", "copper_bloom",
             "tin_quartz", "brassroot", "highland_skarn", "ghostpitch", "embercrown", "black_shale");
     private ExposureField() {}
 

@@ -5,7 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Arrays;
 import java.util.Optional;
 
-/** Nine deposit families retain distinct extraction episodes and familiarity keys. */
+/** Eight deposit families retain distinct extraction episodes and familiarity keys. */
 public enum DepositIdentity {
     GHOSTPITCH("ghostpitch", SalienceAspect.POWER, "GHOSTPITCH"),
     EMBERCROWN("embercrown", SalienceAspect.POWER, "EMBERCROWN"),
@@ -13,7 +13,6 @@ public enum DepositIdentity {
     TIN_QUARTZ("tin_quartz", SalienceAspect.POWER, "WORK"),
     BRASSROOT("brassroot", SalienceAspect.MOTION, "MOBILITY"),
     COAL_MEASURES("coal_measures", SalienceAspect.ENDURANCE, "ENDURANCE"),
-    IRONSTONE("ironstone", SalienceAspect.ENDURANCE, "ROBUSTNESS"),
     HIGHLAND_SKARN("highland_skarn", SalienceAspect.ENDURANCE, "HIGHLAND_SKARN"),
     BLACK_SHALE("black_shale", SalienceAspect.CONTROL, "CONTROL");
 

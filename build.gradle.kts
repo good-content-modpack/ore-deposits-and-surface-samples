@@ -114,6 +114,9 @@ minecraft {
 
 sourceSets.main {
     resources.srcDir("src/generated/resources")
+    // Definitions drive registration, not just worldgen. Keep the historical
+    // art and generator fixtures out of both dev runtime and packaged resources.
+    resources.exclude("**/*ironstone*", "**/*ironstone*/**", "data/forge/tags/blocks/ores/iron.json")
 }
 
 dependencies {
@@ -135,6 +138,11 @@ dependencies {
 }
 
 tasks.processResources {
+    // Generated aggregate tags and translations have one entry per line.
+    filesMatching(listOf("data/*/tags/**/*.json", "assets/better_ore_geology/lang/en_us.json",
+        "defaultresources/**/non_realistic_ore_item_tags.json5")) {
+        filter { line: String -> if (line.contains("ironstone")) "" else line }
+    }
     val props = mapOf(
         "modId" to modId,
         "modName" to modName,

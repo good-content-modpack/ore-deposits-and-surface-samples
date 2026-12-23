@@ -46,7 +46,6 @@ public abstract class AdlodsBodyMixin {
         if(family==null) return;
         var kind=switch(family){
             case "coal_measures" -> DepositMorphology.BROKEN_STRATIFORM_SEAM;
-            case "ironstone" -> DepositMorphology.LENTICULAR_OOLITIC_BED;
             case "copper_bloom" -> DepositMorphology.BRANCHING_STOCKWORK;
             case "tin_quartz" -> DepositMorphology.STEEP_QUARTZ_LODE;
             case "brassroot" -> DepositMorphology.DENDRITIC_FRACTURE_VEIN;
