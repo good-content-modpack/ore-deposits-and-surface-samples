@@ -1,4 +1,4 @@
-# Better Ore Geology — playtest qualification inventory (source only)
+# Ore Deposits & Surface Samples — playtest qualification inventory (source only)
 
 **Status: local verification, not release qualification.** The Highland Skarn change passed `verifyFull` and the separate native GameTest task locally. This does not certify a distribution, old-world compatibility or the friends’ shared Lineage playtest. The clean cutover intentionally removes Hotstone, Evaporite Beds and rock salt, with no migration. Use a new fixture, not a world containing those IDs.
 
