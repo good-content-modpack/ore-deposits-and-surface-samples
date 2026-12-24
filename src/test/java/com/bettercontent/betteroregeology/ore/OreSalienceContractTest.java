@@ -12,8 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 final class OreSalienceContractTest {
     @Test
     void everyDepositHasExactlyOneAspectAndExcavatedVariantsResolveBySuffix() {
-        assertEquals(9, DepositIdentity.values().length);
-        assertEquals(9, Arrays.stream(DepositIdentity.values()).map(DepositIdentity::family).distinct().count());
+        assertEquals(8, DepositIdentity.values().length);
+        assertEquals(8, Arrays.stream(DepositIdentity.values()).map(DepositIdentity::family).distinct().count());
+        assertTrue(DepositIdentity.fromBlockId(new ResourceLocation("better_ore_geology", "ironstone")).isEmpty());
+        assertTrue(DepositIdentity.fromBlockId(new ResourceLocation("excavated_variants", "andesite_ironstone")).isEmpty());
         for (DepositIdentity identity : DepositIdentity.values()) {
             assertEquals(identity, DepositIdentity.fromBlockId(new ResourceLocation("better_ore_geology", identity.family())).orElseThrow());
             assertEquals(identity, DepositIdentity.fromBlockId(new ResourceLocation("better_ore_geology", "deepslate_" + identity.family())).orElseThrow());
@@ -32,7 +34,7 @@ final class OreSalienceContractTest {
         assertEquals(SalienceAspect.POWER, DepositIdentity.EMBERCROWN.aspect());
         assertEquals("GHOSTPITCH", DepositIdentity.GHOSTPITCH.familiarityKey());
         assertEquals("EMBERCROWN", DepositIdentity.EMBERCROWN.familiarityKey());
-        assertEquals(9, Arrays.stream(DepositIdentity.values()).map(DepositIdentity::familiarityKey).distinct().count());
+        assertEquals(8, Arrays.stream(DepositIdentity.values()).map(DepositIdentity::familiarityKey).distinct().count());
     }
 
     @Test

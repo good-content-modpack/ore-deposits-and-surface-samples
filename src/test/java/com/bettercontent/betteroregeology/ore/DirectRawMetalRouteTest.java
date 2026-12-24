@@ -9,13 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class DirectRawMetalRouteTest {
     @Test void mapsEveryRawMetalIdentityToItsAuthoredGeologicalRoute() {
-        assertEquals("better_ore_geology:small_ore_chunk_ironstone",
+        assertEquals("better_ore_geology:small_ore_chunk_tin_quartz",
                 DirectRawMetalRoute.outputId("minecraft:raw_iron"));
         assertEquals("better_ore_geology:small_ore_chunk_copper_bloom",
                 DirectRawMetalRoute.outputId("minecraft:raw_copper"));
         assertEquals("minecraft:gold_nugget",
                 DirectRawMetalRoute.outputId("minecraft:raw_gold"));
-        assertEquals("minecraft:iron_block", DirectRawMetalRoute.outputId("minecraft:raw_iron_block"));
+        assertEquals("better_ore_geology:ore_chunk_tin_quartz",
+                DirectRawMetalRoute.outputId("minecraft:raw_iron_block"));
         assertEquals("minecraft:copper_block", DirectRawMetalRoute.outputId("minecraft:raw_copper_block"));
         assertEquals("minecraft:gold_block", DirectRawMetalRoute.outputId("minecraft:raw_gold_block"));
     }

@@ -55,7 +55,7 @@ final class RealisticOresResourceTest {
     }
 
     @Test
-    void packagedOreDefinitionsExposeExactlyTheNineGeologicalFamilies() throws IOException {
+    void sourceOreDefinitionsRetainAllNineFamiliesIncludingLegacyIronstone() throws IOException {
         try (var paths = Files.list(DATA_ROOT.resolve("better_ore_geology"))) {
             Set<String> families = paths
                     .filter(path -> path.getFileName().toString().endsWith(".json"))
@@ -77,10 +77,13 @@ final class RealisticOresResourceTest {
         assertTrue(variants.getAsJsonArray("provided_stones").isEmpty(),
                 "deposit families must not be registered as replacement host stones");
         JsonArray providedOres = variants.getAsJsonArray("provided_ores");
-        assertEquals(SALIENT_FAMILIES, providedOres.asList().stream()
+        // Ironstone remains in the source artwork and definitions, but is excluded from runtime resources.
+        var activeFamilies = new HashSet<>(SALIENT_FAMILIES);
+        assertTrue(activeFamilies.remove("ironstone"));
+        assertEquals(activeFamilies, providedOres.asList().stream()
                 .map(entry -> entry.getAsJsonObject().get("id").getAsString())
                 .collect(Collectors.toUnmodifiableSet()));
-        assertEquals(SALIENT_FAMILIES.size(), providedOres.size());
+        assertEquals(activeFamilies.size(), providedOres.size());
 
         for (var entry : providedOres) {
             JsonObject ore = entry.getAsJsonObject();
@@ -97,7 +100,7 @@ final class RealisticOresResourceTest {
                     ore.getAsJsonArray("block_id").asList().stream()
                             .map(value -> value.getAsString())
                             .collect(Collectors.toUnmodifiableSet()), family);
-            var types=Set.of("coal_measures","ironstone","tin_quartz","copper_bloom").contains(family)
+            var types=Set.of("coal_measures","tin_quartz","copper_bloom").contains(family)
                     ? List.of("stone","better_ore_geology_subwild_lining","geological_wasteland") : List.of("stone","better_ore_geology_subwild_lining");
             assertEquals(types, ore.getAsJsonArray("types").asList().stream()
                     .map(value -> value.getAsString()).toList(), family);
