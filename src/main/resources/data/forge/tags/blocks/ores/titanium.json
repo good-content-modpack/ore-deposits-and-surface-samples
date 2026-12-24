@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "better_ore_geology:core_embercrown",
-    "better_ore_geology:deepslate_embercrown",
-    "better_ore_geology:embercrown"
+    "ore_deposits:core_embercrown",
+    "ore_deposits:deepslate_embercrown",
+    "ore_deposits:embercrown"
   ]
 }

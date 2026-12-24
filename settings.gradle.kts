@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = "better-ore-geology"
+rootProject.name = "ore-deposits-and-surface-samples"

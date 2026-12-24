@@ -1,0 +1,50 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_tin_quartz"
+    },
+    {
+      "item": "createsifter:brass_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:tin_concentrate",
+      "count": 1
+    },
+    {
+      "item": "minecraft:quartz",
+      "count": 2,
+      "chance": 0.25
+    },
+    {
+      "item": "ore_deposits:aluminum_concentrate",
+      "count": 1,
+      "chance": 0.125
+    },
+    {
+      "item": "ore_deposits:amethyst_chip",
+      "count": 2,
+      "chance": 0.25
+    },
+    {
+      "item": "minecraft:lapis_lazuli",
+      "count": 2,
+      "chance": 0.25
+    },
+    {
+      "item": "ore_deposits:emerald_chip",
+      "count": 2,
+      "chance": 0.125
+    }
+  ],
+  "waterlogged": true
+}

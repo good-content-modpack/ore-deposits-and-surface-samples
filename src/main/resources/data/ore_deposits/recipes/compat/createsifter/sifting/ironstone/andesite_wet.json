@@ -1,0 +1,25 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_ironstone"
+    },
+    {
+      "item": "createsifter:andesite_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:iron_concentrate",
+      "count": 1
+    }
+  ],
+  "waterlogged": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "ore_deposits:geological_deposit",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "ore_deposits:fallout_wasteland_stone"
+        },
+        "state": {
+          "Name": "ore_deposits:coal_measures"
+        }
+      }
+    ],
+    "morphology": "broken_stratiform_seam",
+    "block_budget": 46,
+    "budget_spread": 12,
+    "deposit_class": "home",
+    "discard_chance_on_air_exposure": 0.0
+  }
+}

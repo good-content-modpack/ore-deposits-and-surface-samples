@@ -1,0 +1,21 @@
+{
+  "type": "kaleidoscope_cookery:millstone",
+  "ingredient": {
+    "type": "forge:nbt",
+    "item": "ore_deposits:embercrown"
+  },
+  "results": [
+    {
+      "item": "ore_deposits:ore_chunk_embercrown"
+    },
+    {
+      "item": "minecraft:stone"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

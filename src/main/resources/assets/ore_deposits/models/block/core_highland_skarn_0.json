@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "ore_deposits:block/body/core_highland_skarn/core_0",
+    "bottom": "ore_deposits:block/body/core_highland_skarn/core_0",
+    "top": "ore_deposits:block/body/core_highland_skarn/core_0"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "mod_id": "ore_deposits",
+  "provided_stones": [],
+  "provided_ores": [
+    {
+      "id": "coal_measures",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:coal_measures",
+        "ore_deposits:deepslate_coal_measures"
+      ],
+      "lang": {
+        "en_us": "Coal Measures Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining", "geological_wasteland"
+      ],
+      "orename": []
+    },
+    {
+      "id": "copper_bloom",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:copper_bloom",
+        "ore_deposits:deepslate_copper_bloom"
+      ],
+      "lang": {
+        "en_us": "Copper Bloom Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining", "geological_wasteland"
+      ],
+      "orename": []
+    },
+    {
+      "id": "tin_quartz",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:tin_quartz",
+        "ore_deposits:deepslate_tin_quartz"
+      ],
+      "lang": {
+        "en_us": "Tin Quartz Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining", "geological_wasteland"
+      ],
+      "orename": []
+    },
+    {
+      "id": "brassroot",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:brassroot",
+        "ore_deposits:deepslate_brassroot"
+      ],
+      "lang": {
+        "en_us": "Brassroot Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining"
+      ],
+      "orename": []
+    },
+    {
+      "id": "highland_skarn",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:highland_skarn",
+        "ore_deposits:deepslate_highland_skarn"
+      ],
+      "lang": {
+        "en_us": "Highland Skarn Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining"
+      ],
+      "orename": []
+    },
+    {
+      "id": "ghostpitch",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:ghostpitch",
+        "ore_deposits:deepslate_ghostpitch"
+      ],
+      "lang": {
+        "en_us": "Ghostpitch Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining"
+      ],
+      "orename": []
+    },
+    {
+      "id": "embercrown",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:embercrown",
+        "ore_deposits:deepslate_embercrown"
+      ],
+      "lang": {
+        "en_us": "Embercrown Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining"
+      ],
+      "orename": []
+    },
+    {
+      "id": "black_shale",
+      "stone": [
+        "stone",
+        "deepslate"
+      ],
+      "block_id": [
+        "ore_deposits:black_shale",
+        "ore_deposits:deepslate_black_shale"
+      ],
+      "lang": {
+        "en_us": "Black Shale Margin"
+      },
+      "types": [
+        "stone", "ore_deposits_subwild_lining"
+      ],
+      "orename": []
+    }
+  ]
+}

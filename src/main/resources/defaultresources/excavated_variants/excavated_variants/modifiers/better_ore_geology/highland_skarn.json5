@@ -1,8 +1,0 @@
-{
-  "filter": "ore:highland_skarn",
-  "tags": [
-    "minecraft:blocks/mineable/pickaxe",
-    "better_ore_geology:blocks/deposit_ore_blocks/highland_skarn",
-    "better_ore_geology:blocks/deposit_ore_blocks"
-  ]
-}

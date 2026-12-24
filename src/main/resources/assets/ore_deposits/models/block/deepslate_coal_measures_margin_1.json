@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "ore_deposits:block/body/deepslate_coal_measures/margin_1",
+    "bottom": "ore_deposits:block/body/deepslate_coal_measures/margin_1_top",
+    "top": "ore_deposits:block/body/deepslate_coal_measures/margin_1_top"
+  }
+}

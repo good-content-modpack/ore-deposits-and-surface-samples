@@ -1,0 +1,21 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "ore_deposits:core_highland_skarn"
+    }
+  ],
+  "processingTime": 250,
+  "results": [
+    {
+      "item": "ore_deposits:ore_chunk_highland_skarn",
+      "count": 3
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ]
+}

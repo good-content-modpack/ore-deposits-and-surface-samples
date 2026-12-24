@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:coal_measures",
+    "ore_deposits:deepslate_coal_measures",
+    "ore_deposits:core_coal_measures"
+  ]
+}

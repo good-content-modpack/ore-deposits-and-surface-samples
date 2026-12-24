@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:melting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "ingredient": {
+    "item": "ore_deposits:molybdenum_concentrate"
+  },
+  "result": {
+    "fluid": "ore_deposits:molten_molybdenum",
+    "amount": 40
+  },
+  "temperature": 950,
+  "time": 120
+}

@@ -1,0 +1,8 @@
+{
+  "filter": "ore:brassroot",
+  "tags": [
+    "minecraft:blocks/mineable/pickaxe",
+    "ore_deposits:blocks/deposit_ore_blocks/brassroot",
+    "ore_deposits:blocks/deposit_ore_blocks"
+  ]
+}

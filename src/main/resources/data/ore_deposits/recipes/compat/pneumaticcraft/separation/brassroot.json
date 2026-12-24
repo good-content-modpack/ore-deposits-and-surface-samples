@@ -1,0 +1,35 @@
+{
+  "type": "pneumaticcraft:pressure_chamber",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "pneumaticcraft"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "pneumaticcraft:stacked_item",
+      "item": "ore_deposits:rinsed_brassroot",
+      "count": 4
+    }
+  ],
+  "pressure": 2.0,
+  "results": [
+    {
+      "item": "ore_deposits:zinc_concentrate",
+      "count": 4
+    },
+    {
+      "item": "ore_deposits:lead_concentrate",
+      "count": 1
+    },
+    {
+      "item": "ore_deposits:cadmium_concentrate",
+      "count": 1
+    },
+    {
+      "item": "ore_deposits:silver_concentrate",
+      "count": 1
+    }
+  ]
+}

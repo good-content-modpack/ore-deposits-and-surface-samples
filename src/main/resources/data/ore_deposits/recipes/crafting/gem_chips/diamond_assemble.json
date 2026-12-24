@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    },
+    {
+      "item": "ore_deposits:diamond_chip"
+    }
+  ],
+  "result": {
+    "item": "minecraft:diamond"
+  }
+}

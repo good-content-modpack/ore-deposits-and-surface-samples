@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "ore_deposits:brassroot_echo",
+  "step": "underground_ores"
+}

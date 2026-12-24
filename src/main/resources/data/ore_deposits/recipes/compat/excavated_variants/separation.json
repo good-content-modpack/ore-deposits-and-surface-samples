@@ -1,0 +1,6 @@
+{
+  "type": "ore_deposits:excavated_separation",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "excavated_variants" }
+  ]
+}

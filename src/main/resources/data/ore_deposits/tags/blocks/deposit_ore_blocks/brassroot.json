@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:brassroot",
+    "ore_deposits:deepslate_brassroot",
+    "ore_deposits:core_brassroot"
+  ]
+}

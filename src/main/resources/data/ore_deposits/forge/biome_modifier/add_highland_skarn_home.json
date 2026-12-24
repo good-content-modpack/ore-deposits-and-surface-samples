@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_mountain",
+  "features": "ore_deposits:highland_skarn_home",
+  "step": "underground_ores"
+}

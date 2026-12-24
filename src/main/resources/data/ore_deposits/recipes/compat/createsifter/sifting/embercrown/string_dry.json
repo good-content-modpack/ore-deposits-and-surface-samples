@@ -1,0 +1,24 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_embercrown"
+    },
+    {
+      "item": "createsifter:string_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:thorium_concentrate",
+      "count": 1
+    }
+  ]
+}

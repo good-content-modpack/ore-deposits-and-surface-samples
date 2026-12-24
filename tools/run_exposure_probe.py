@@ -97,7 +97,7 @@ def launch_metadata(side, round_index, cwd, provider_mods=None):
     if any((cwd / 'mods').glob('*.jar')):
         raise RuntimeError('Undeclared fixture mods are not allowed')
     providers = provider_mods if provider_mods is not None else [
-        'minecraft', 'forge', 'better_ore_geology', 'better_ore_exposure_probe', 'excavated_variants',
+        'minecraft', 'forge', 'ore_deposits', 'better_ore_exposure_probe', 'excavated_variants',
         'dynamic_asset_generator', 'defaultresources', 'unearthed', 'hyle']
     return {'schema': 'better_ore_exposure_probe.launch.v1', 'profile': 'isolated-userdev',
             'side': side, 'round': round_index, 'family': FAMILY, 'launch_cwd': str(cwd.resolve()),
@@ -117,7 +117,7 @@ def start(side, round_index):
     cwd.mkdir(parents=True, exist_ok=True)
     environment = dict(os.environ, **launch['environment'])
     command = launch['command'][:]
-    command.insert(1, f'-Dbetter_ore_geology.exposureProbe.family={FAMILY}')
+    command.insert(1, f'-Dore_deposits.exposureProbe.family={FAMILY}')
     (cwd / 'exposure-probe/client.json').unlink(missing_ok=True)
     (cwd / 'exposure-probe/server.json').unlink(missing_ok=True)
     if side == 'client':

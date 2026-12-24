@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#ore_deposits:deposit_ore_blocks/coal_measures",
+    "#ore_deposits:deposit_ore_blocks/ironstone",
+    "#ore_deposits:deposit_ore_blocks/copper_bloom",
+    "#ore_deposits:deposit_ore_blocks/tin_quartz",
+    "#ore_deposits:deposit_ore_blocks/brassroot",
+    "#ore_deposits:deposit_ore_blocks/highland_skarn",
+    "#ore_deposits:deposit_ore_blocks/ghostpitch",
+    "#ore_deposits:deposit_ore_blocks/embercrown",
+    "#ore_deposits:deposit_ore_blocks/black_shale"
+  ]
+}

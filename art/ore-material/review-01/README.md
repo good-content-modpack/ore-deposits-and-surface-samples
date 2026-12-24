@@ -8,4 +8,4 @@ Nonshipping art for review. One marginal face and one solid face per existing or
 - `manifest.json`: hashes of the generated masters and host, source dimensions, exact crop rectangles, and mineral coverage measured from the binary overlay. Coverage is counted before compositing, not estimated visually.
 - `reduce.py`: reproducible Pillow pipeline. Chroma-key and trim the narrow source fringe, square-crop, sample each face by nearest neighbour, and composite margins over vanilla stone. No dithering, smoothing, palette quantization or procedurally drawn mineral pixels. The preview enlargement is also nearest neighbour.
 
-Run `/home/dev/mod_source/better-spicy-farmers/.venv/bin/python reduce.py` in this directory to regenerate the review from the preserved masters. The live mod, pack, and worlds were not changed.
+Run `/home/dev/mod_source/farmers-delight-and-dynamic-trees-spices-sauces-and-seasoning/.venv/bin/python reduce.py` in this directory to regenerate the review from the preserved masters. The live mod, pack, and worlds were not changed.

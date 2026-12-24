@@ -1,0 +1,18 @@
+{
+  "type": "tconstruct:melting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "tconstruct"
+    }
+  ],
+  "ingredient": {
+    "item": "ore_deposits:small_ore_chunk_tin_quartz"
+  },
+  "result": {
+    "tag": "forge:molten_tin",
+    "amount": 4
+  },
+  "temperature": 700,
+  "time": 14
+}

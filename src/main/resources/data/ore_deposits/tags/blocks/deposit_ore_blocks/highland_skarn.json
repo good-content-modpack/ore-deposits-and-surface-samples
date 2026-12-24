@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:highland_skarn",
+    "ore_deposits:deepslate_highland_skarn",
+    "ore_deposits:core_highland_skarn"
+  ]
+}

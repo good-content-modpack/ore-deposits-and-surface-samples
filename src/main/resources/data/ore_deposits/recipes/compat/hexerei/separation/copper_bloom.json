@@ -1,0 +1,47 @@
+{
+  "type": "hexerei:mixingcauldron",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "hexerei"
+    }
+  ],
+  "liquid": {
+    "fluid": "minecraft:water"
+  },
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:crushed_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:crushed_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:crushed_copper_bloom"
+    },
+    {
+      "item": "hexerei:selenite_shard"
+    },
+    {
+      "item": "hexerei:selenite_shard"
+    },
+    {
+      "item": "hexerei:selenite_shard"
+    },
+    {
+      "item": "hexerei:selenite_shard"
+    }
+  ],
+  "output": {
+    "item": "ore_deposits:copper_concentrate",
+    "count": 4
+  },
+  "liquidOutput": {
+    "fluid": "minecraft:water"
+  },
+  "fluidLevelsConsumed": 250,
+  "heatRequirement": "heated"
+}

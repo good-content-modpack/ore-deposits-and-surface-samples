@@ -18,7 +18,7 @@ group = project.property("mod_group") as String
 version = modVersion
 
 base {
-    archivesName.set("better-ore-geology")
+    archivesName.set("ore-deposits-and-surface-samples")
 }
 
 repositories {
@@ -33,7 +33,7 @@ java {
     withSourcesJar()
 }
 
-mixin { config("better_ore_geology.mixins.json") }
+mixin { config("ore_deposits.mixins.json") }
 
 // Native review fixture is never included in the production JAR.
 val exposureHarness by sourceSets.creating {
@@ -89,7 +89,7 @@ minecraft {
         create("exposureServer") {
             parent(baseServer)
             workingDirectory(project.file("run-exposure/server"))
-            property("better_ore_geology.exposureProbe", "true")
+            property("ore_deposits.exposureProbe", "true")
             jvmArgs("-Xmx3G", "-XX:ActiveProcessorCount=4")
             arg("--nogui")
             mods { create("better_ore_exposure_probe") { source(exposureHarness) } }
@@ -139,7 +139,7 @@ dependencies {
 
 tasks.processResources {
     // Generated aggregate tags and translations have one entry per line.
-    filesMatching(listOf("data/*/tags/**/*.json", "assets/better_ore_geology/lang/en_us.json",
+    filesMatching(listOf("data/*/tags/**/*.json", "assets/ore_deposits/lang/en_us.json",
         "defaultresources/**/non_realistic_ore_item_tags.json5")) {
         filter { line: String -> if (line.contains("ironstone")) "" else line }
     }
@@ -241,7 +241,7 @@ tasks.register<JavaExec>("renderWorldgenGallery") {
     description = "Renders one geological worldgen review sheet per family archetype."
     dependsOn(tasks.named("testClasses"))
     classpath = sourceSets.test.get().runtimeClasspath
-    mainClass.set("com.bettercontent.betteroregeology.worldgen.DepositMorphologyGallery")
+    mainClass.set("com.goodcontent.oredeposits.worldgen.DepositMorphologyGallery")
     args(layout.buildDirectory.dir("worldgen-gallery").get().asFile.absolutePath)
     jvmArgs("-Djava.awt.headless=true")
 }
@@ -337,13 +337,13 @@ jacoco {
 }
 
 val coveredModelClasses = listOf(
-    "com.bettercontent.betteroregeology.ore.OreDefinition",
-    "com.bettercontent.betteroregeology.ore.OreDefinition\$VariantDefinition",
-    "com.bettercontent.betteroregeology.ore.OreDefinition\$TextureMode",
-    "com.bettercontent.betteroregeology.ore.DisabledFeaturesDefinition",
-    "com.bettercontent.betteroregeology.visual.ExposureField",
-    "com.bettercontent.betteroregeology.compat.exposure.ExcavatedExposureModels",
-    "com.bettercontent.betteroregeology.compat.exposure.ExposureComposite"
+    "com.goodcontent.oredeposits.ore.OreDefinition",
+    "com.goodcontent.oredeposits.ore.OreDefinition\$VariantDefinition",
+    "com.goodcontent.oredeposits.ore.OreDefinition\$TextureMode",
+    "com.goodcontent.oredeposits.ore.DisabledFeaturesDefinition",
+    "com.goodcontent.oredeposits.visual.ExposureField",
+    "com.goodcontent.oredeposits.compat.exposure.ExcavatedExposureModels",
+    "com.goodcontent.oredeposits.compat.exposure.ExposureComposite"
 )
 val coveredModelFiles = sourceSets.main.get().output.classesDirs.asFileTree.matching {
     include(coveredModelClasses.map { it.replace('.', '/') + ".class" })

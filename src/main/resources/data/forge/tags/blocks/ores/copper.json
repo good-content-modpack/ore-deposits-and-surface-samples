@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "better_ore_geology:copper_bloom",
-    "better_ore_geology:core_copper_bloom",
-    "better_ore_geology:deepslate_copper_bloom"
+    "ore_deposits:copper_bloom",
+    "ore_deposits:core_copper_bloom",
+    "ore_deposits:deepslate_copper_bloom"
   ]
 }

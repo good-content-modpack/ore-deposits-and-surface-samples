@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    },
+    {
+      "item": "ore_deposits:emerald_chip"
+    }
+  ],
+  "result": {
+    "item": "minecraft:emerald"
+  }
+}

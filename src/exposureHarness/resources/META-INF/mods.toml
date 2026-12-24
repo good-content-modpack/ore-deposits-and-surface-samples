@@ -9,7 +9,7 @@ displayName="Ore Exposure Native Probe (Test Only)"
 description="Nonshipping native exposure acceptance and visual fixture."
 
 [[dependencies.better_ore_exposure_probe]]
-modId="better_ore_geology"
+modId="ore_deposits"
 mandatory=true
 versionRange="[0,)"
 ordering="AFTER"

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:crushed_coal_measures",
+    "ore_deposits:crushed_ironstone",
+    "ore_deposits:crushed_copper_bloom",
+    "ore_deposits:crushed_tin_quartz",
+    "ore_deposits:crushed_brassroot",
+    "ore_deposits:crushed_highland_skarn",
+    "ore_deposits:crushed_ghostpitch",
+    "ore_deposits:crushed_embercrown",
+    "ore_deposits:crushed_black_shale"
+  ]
+}

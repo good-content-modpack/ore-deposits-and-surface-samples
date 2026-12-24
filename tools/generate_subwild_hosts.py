@@ -9,8 +9,8 @@ import argparse
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'src/main/resources/defaultresources/excavated_variants/excavated_variants/variants/better_ore_geology_subwild.json5'
-TYPE = 'better_ore_geology_subwild_lining'
+OUTPUT = ROOT / 'src/main/resources/defaultresources/excavated_variants/excavated_variants/variants/ore_deposits_subwild.json5'
+TYPE = 'ore_deposits_subwild_lining'
 
 
 def hosts():
@@ -50,9 +50,9 @@ def surface_resources():
     for namespace, paths in [('unearthed', rows), ('minecraft', ['grass_block'])]:
         stones = [dict(id=f'{namespace}_{path}', block_id=f'{namespace}:{path}',
                        lang={'en_us': path.replace('_', ' ').title()}, types=[TYPE]) for path in paths]
-        yield OUTPUT.with_name(f'better_ore_geology_{namespace}_surface.json5'), dict(
+        yield OUTPUT.with_name(f'ore_deposits_{namespace}_surface.json5'), dict(
             mod_id=namespace, provided_stones=stones, provided_ores=[])
-    tag = ROOT / 'src/main/resources/data/better_ore_geology/tags/blocks/surface_margin_hosts.json'
+    tag = ROOT / 'src/main/resources/data/ore_deposits/tags/blocks/surface_margin_hosts.json'
     values = ['minecraft:dirt', 'minecraft:coarse_dirt', 'minecraft:grass_block',
               dict(id='subwild:mossy_dirt', required=False)]
     values.extend(dict(id='unearthed:' + path, required=False) for path in rows)

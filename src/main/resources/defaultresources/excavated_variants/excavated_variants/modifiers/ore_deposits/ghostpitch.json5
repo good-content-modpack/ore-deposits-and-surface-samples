@@ -1,0 +1,9 @@
+{
+  "filter": "ore:ghostpitch",
+  "tags": [
+    "minecraft:blocks/mineable/pickaxe",
+    "ore_deposits:blocks/deposit_ore_blocks/ghostpitch",
+    "ore_deposits:blocks/deposit_ore_blocks",
+    "ore_deposits:blocks/radioactive_forms/uranium/hosted_ore_blocks"
+  ]
+}

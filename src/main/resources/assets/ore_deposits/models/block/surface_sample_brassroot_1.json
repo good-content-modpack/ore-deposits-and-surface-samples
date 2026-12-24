@@ -1,0 +1,302 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "all": "ore_deposits:block/surface_sample_brassroot",
+    "particle": "#all"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0.02,
+        6
+      ],
+      "to": [
+        7.0,
+        0.75,
+        7.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            9,
+            3,
+            12,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0.02,
+        6
+      ],
+      "to": [
+        12.0,
+        1.5,
+        7.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            13
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            8,
+            11,
+            11,
+            12
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.0,
+          0,
+          6.5
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "from": [
+        7,
+        0.02,
+        10
+      ],
+      "to": [
+        9.5,
+        1.0,
+        11.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            12
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            2,
+            10,
+            5,
+            11
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.25,
+          0,
+          10.5
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      }
+    },
+    {
+      "from": [
+        10,
+        0.02,
+        11
+      ],
+      "to": [
+        12.0,
+        1.0,
+        12.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            9
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            6,
+            7,
+            9,
+            8
+          ]
+        }
+      }
+    }
+  ]
+}

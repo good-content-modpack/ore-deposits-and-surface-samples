@@ -1,0 +1,24 @@
+{
+  "type": "create:crushing",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "ingredients": [
+    {
+      "type": "forge:nbt",
+      "item": "ore_deposits:copper_bloom"
+    }
+  ],
+  "processingTime": 250,
+  "results": [
+    {
+      "item": "ore_deposits:ore_chunk_copper_bloom"
+    },
+    {
+      "item": "minecraft:stone"
+    }
+  ]
+}

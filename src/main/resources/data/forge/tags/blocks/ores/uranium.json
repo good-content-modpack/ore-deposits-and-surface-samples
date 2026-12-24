@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "better_ore_geology:core_ghostpitch",
-    "better_ore_geology:deepslate_ghostpitch",
-    "better_ore_geology:ghostpitch"
+    "ore_deposits:core_ghostpitch",
+    "ore_deposits:deepslate_ghostpitch",
+    "ore_deposits:ghostpitch"
   ]
 }

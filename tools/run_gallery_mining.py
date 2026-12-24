@@ -19,7 +19,7 @@ with socket.socket() as s:
     port = s.getsockname()[1]
 (a.out/'server.properties').write_text(f'server-ip=127.0.0.1\nserver-port={port}\nonline-mode=false\nview-distance=3\n')
 launch = json.loads((Path(__file__).resolve().parents[1]/'build/exposure-launch/server.json').read_text())
-cmd = [v for v in launch['command'] if not v.startswith('-Dbetter_ore_geology.exposureProbe')]
+cmd = [v for v in launch['command'] if not v.startswith('-Dore_deposits.exposureProbe')]
 cmd.insert(1, '-Dgeology.disposableMiningTrial=true')
 with (a.out/'server.log').open('w') as log:
     subprocess.run(cmd, cwd=a.out, env=dict(os.environ, **launch['environment']), check=True,

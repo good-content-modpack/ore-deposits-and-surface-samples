@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:iron_concentrate",
+    "ore_deposits:nickel_concentrate",
+    "ore_deposits:copper_concentrate",
+    "ore_deposits:gold_concentrate",
+    "ore_deposits:tin_concentrate",
+    "ore_deposits:zinc_concentrate",
+    "ore_deposits:lead_concentrate",
+    "ore_deposits:cadmium_concentrate",
+    "ore_deposits:silver_concentrate",
+    "ore_deposits:aluminum_concentrate",
+    "ore_deposits:titanium_concentrate",
+    "ore_deposits:cobalt_concentrate",
+    "ore_deposits:osmium_concentrate",
+    "ore_deposits:uranium_concentrate",
+    "ore_deposits:thorium_concentrate",
+    "ore_deposits:tungsten_concentrate",
+    "ore_deposits:molybdenum_concentrate"
+  ]
+}

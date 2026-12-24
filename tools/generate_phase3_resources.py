@@ -17,10 +17,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "src/main/resources"
-NS = "better_ore_geology"
-ORE_DIR = RES / "data/better_ore_geology/better_ore_geology"
-ASSETS = RES / "assets/better_ore_geology"
-DATA = RES / "data/better_ore_geology"
+NS = "ore_deposits"
+ORE_DIR = RES / "data/ore_deposits/ore_deposits"
+ASSETS = RES / "assets/ore_deposits"
+DATA = RES / "data/ore_deposits"
 FAMILIES = [
     "coal_measures", "ironstone", "copper_bloom", "tin_quartz", "brassroot",
     "highland_skarn", "ghostpitch", "embercrown", "black_shale",
@@ -43,13 +43,13 @@ MATERIALS = {
     "titanium": ("metal", None, None, "forge:molten_titanium"),
     "cobalt": ("metal", "tconstruct:cobalt_ingot", "tconstruct:cobalt_nugget", "forge:molten_cobalt"),
     "osmium": ("metal", None, None, "forge:molten_osmium"),
-    "diamond": ("gem", "minecraft:diamond", "better_ore_geology:diamond_chip", None),
-    "emerald": ("gem", "minecraft:emerald", "better_ore_geology:emerald_chip", None),
-    "amethyst": ("gem", "minecraft:amethyst_shard", "better_ore_geology:amethyst_chip", None),
+    "diamond": ("gem", "minecraft:diamond", "ore_deposits:diamond_chip", None),
+    "emerald": ("gem", "minecraft:emerald", "ore_deposits:emerald_chip", None),
+    "amethyst": ("gem", "minecraft:amethyst_shard", "ore_deposits:amethyst_chip", None),
     "uranium": ("metal", None, "alexscaves:uranium_shard", "forge:molten_uranium"),
-    "thorium": ("metal", None, None, "better_ore_geology:molten_thorium"),
+    "thorium": ("metal", None, None, "ore_deposits:molten_thorium"),
     "tungsten": ("metal", None, None, None),
-    "molybdenum": ("metal", None, None, "better_ore_geology:molten_molybdenum"),
+    "molybdenum": ("metal", None, None, "ore_deposits:molten_molybdenum"),
     "redstone": ("bulk", "minecraft:redstone", None, None),
     "lapis": ("bulk", "minecraft:lapis_lazuli", None, None),
     "soul_sand": ("bulk", "minecraft:soul_sand", None, None),
@@ -325,7 +325,7 @@ def main() -> None:
     reset(DATA / "tags/items/crushed_feeds")
     reset(DATA / "tags/items/rinsed_feeds")
     reset(DATA / "loot_tables/blocks")
-    ev_modifiers = RES / "defaultresources/excavated_variants/excavated_variants/modifiers/better_ore_geology"
+    ev_modifiers = RES / "defaultresources/excavated_variants/excavated_variants/modifiers/ore_deposits"
     reset(ev_modifiers)
     ev_modifier_root = ev_modifiers.parent
     # Replace EV's broad default: hosted ore blocks retain mining classification, but
@@ -426,7 +426,7 @@ def main() -> None:
 
         primary, coproducts = TECHNICAL_ASSAYS[family]
         processing = {
-            "schema": "bc.better_ore_geology.processing.v3",
+            "schema": "bc.ore_deposits.processing.v3",
             "family": family,
             "primary": {"material": primary, "output": canonical_output(primary)},
             "stages": {"chunk": chunk, "crushed": crushed, "rinsed": rinsed},

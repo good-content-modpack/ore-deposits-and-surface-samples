@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:small_ore_chunk_coal_measures",
+    "ore_deposits:small_ore_chunk_ironstone",
+    "ore_deposits:small_ore_chunk_copper_bloom",
+    "ore_deposits:small_ore_chunk_tin_quartz",
+    "ore_deposits:small_ore_chunk_brassroot",
+    "ore_deposits:small_ore_chunk_highland_skarn",
+    "ore_deposits:small_ore_chunk_ghostpitch",
+    "ore_deposits:small_ore_chunk_embercrown",
+    "ore_deposits:small_ore_chunk_black_shale"
+  ]
+}

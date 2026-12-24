@@ -32,7 +32,7 @@ for mca in sorted((world/'region').glob('r.*.mca')):
             for j,v in enumerate(pal):
                 prop=v.get('Properties',{});slot=int(prop.get('ore_face',-1));
                 block=str(v['Name']);
-                if block.startswith('better_ore_geology:surface_sample_'):
+                if block.startswith('ore_deposits:surface_sample_'):
                     f=block.split('surface_sample_',1)[1]
                     if f in families:ids.append((j,f,-1,block))
                 if slot<0:continue
@@ -42,7 +42,7 @@ for mca in sorted((world/'region').glob('r.*.mca')):
             bits=max(4,(len(pal)-1).bit_length());per=64//bits;values=((np.asarray(bs['data'],dtype=np.int64)[axis//per]>>((axis%per)*bits))&((1<<bits)-1)) if len(pal)>1 else np.zeros(4096)
             for j,f,slot,b in ids:
                 hits=np.flatnonzero(values==j)
-                core = b == 'better_ore_geology:core_' + f
+                core = b == 'ore_deposits:core_' + f
                 if slot>=0:counts[f]['core' if core else 'margin']+=len(hits)
                 for idx in hits[::max(1,len(hits)//4)]:
                     idx=int(idx);pos=(cx+idx%16,int(sec['Y'])*16+idx//256,cz+(idx//16)%16)

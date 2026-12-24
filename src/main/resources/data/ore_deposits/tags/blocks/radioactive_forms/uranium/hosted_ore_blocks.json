@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:ghostpitch",
+    "ore_deposits:deepslate_ghostpitch",
+    "ore_deposits:core_ghostpitch"
+  ]
+}

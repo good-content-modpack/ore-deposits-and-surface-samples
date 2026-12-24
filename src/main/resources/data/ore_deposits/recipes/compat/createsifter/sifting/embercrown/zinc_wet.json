@@ -1,0 +1,59 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "bloodmagic"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_embercrown"
+    },
+    {
+      "item": "createsifter:zinc_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:thorium_concentrate",
+      "count": 1
+    },
+    {
+      "item": "ore_deposits:lead_concentrate",
+      "count": 1,
+      "chance": 0.0625
+    },
+    {
+      "item": "ore_deposits:titanium_concentrate",
+      "count": 1,
+      "chance": 0.125
+    },
+    {
+      "item": "ore_deposits:nickel_concentrate",
+      "count": 1,
+      "chance": 0.0625
+    },
+    {
+      "item": "ore_deposits:iron_concentrate",
+      "count": 1,
+      "chance": 0.0625
+    },
+    {
+      "item": "ore_deposits:osmium_concentrate",
+      "count": 1,
+      "chance": 0.0625
+    },
+    {
+      "item": "bloodmagic:sulfur",
+      "count": 2,
+      "chance": 0.125
+    }
+  ],
+  "waterlogged": true
+}

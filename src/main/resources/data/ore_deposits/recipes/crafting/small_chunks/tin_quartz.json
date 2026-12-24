@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_tin_quartz"
+    }
+  ],
+  "result": {
+    "item": "ore_deposits:ore_chunk_tin_quartz"
+  }
+}

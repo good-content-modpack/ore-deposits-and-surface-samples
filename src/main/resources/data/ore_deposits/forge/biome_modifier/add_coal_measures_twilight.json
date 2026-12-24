@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ore_deposits:twilight_biomes",
+  "features": "ore_deposits:coal_measures_twilight",
+  "step": "underground_ores"
+}

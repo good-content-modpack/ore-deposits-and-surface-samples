@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / 'src/main/resources'
-ASSETS = RES / 'assets/better_ore_geology'
-DATA = RES / 'data/better_ore_geology'
+ASSETS = RES / 'assets/ore_deposits'
+DATA = RES / 'data/ore_deposits'
 FAMILIES = ('coal_measures', 'ironstone', 'copper_bloom', 'tin_quartz', 'brassroot',
             'highland_skarn', 'ghostpitch', 'embercrown', 'black_shale')
 FACES = ('north', 'east', 'south', 'west', 'up', 'down')
@@ -16,8 +16,8 @@ FACES = ('north', 'east', 'south', 'west', 'up', 'down')
 def loot(family, name):
     silk = {'condition': 'minecraft:match_tool', 'predicate': {'enchantments': [
         {'enchantment': 'minecraft:silk_touch', 'levels': {'min': 1}}]}}
-    intact = {'type': 'minecraft:item', 'name': 'better_ore_geology:' + name, 'conditions': [silk]}
-    chunks = {'type': 'minecraft:item', 'name': 'better_ore_geology:ore_chunk_' + family}
+    intact = {'type': 'minecraft:item', 'name': 'ore_deposits:' + name, 'conditions': [silk]}
+    chunks = {'type': 'minecraft:item', 'name': 'ore_deposits:ore_chunk_' + family}
     if name == 'core_' + family:
         chunks['functions'] = [{'function': 'minecraft:set_count',
                                 'count': {'type': 'minecraft:uniform', 'min': 2, 'max': 4}}]
@@ -32,11 +32,11 @@ def resources(family, host):
     variants = {}
     for slot in range(3):
         model = f'{name}_{slot}' if role == 'core' else f'{name}_margin_{slot}'
-        path = f'better_ore_geology:block/body/{name}/{role}_{slot}'
+        path = f'ore_deposits:block/body/{name}/{role}_{slot}'
         end = path + ('_top' if host == 'deepslate' else '')
         yield ASSETS / f'models/block/{model}.json', {
             'parent': 'minecraft:block/cube_bottom_top', 'textures': {'side': path, 'bottom': end, 'top': end}}
-        variants[f'ore_face={slot}'] = {'model': 'better_ore_geology:block/' + model}
+        variants[f'ore_face={slot}'] = {'model': 'ore_deposits:block/' + model}
     yield ASSETS / f'blockstates/{name}.json', {'variants': variants}
     yield ASSETS / f'models/item/{name}.json', {'parent': variants['ore_face=0']['model']}
     yield DATA / f'loot_tables/blocks/{name}.json', loot(family, name)
@@ -60,10 +60,10 @@ def main():
         for host in ('stone', 'deepslate', 'core'):
             for path, data in resources(family, host):
                 emit(path, data)
-        path = DATA / f'better_ore_geology/{family}.json'
+        path = DATA / f'ore_deposits/{family}.json'
         definition = json.loads(path.read_text())
         for variant in definition['variants']:
-            base = 'better_ore_geology:block/body/' + variant['block_id'] + '/margin_0'
+            base = 'ore_deposits:block/body/' + variant['block_id'] + '/margin_0'
             variant['textures'] = {face: base + ('_top' if variant['host'] == 'deepslate'
                                                  and face in ('up', 'down') else '') for face in FACES}
         emit(path, definition)
@@ -71,7 +71,7 @@ def main():
             namespace, key = tag.split(':')
             path = RES / f'data/{namespace}/tags/blocks/{key}.json'
             data = json.loads(path.read_text())
-            data['values'] = sorted(set(data['values']) | {'better_ore_geology:core_' + family})
+            data['values'] = sorted(set(data['values']) | {'ore_deposits:core_' + family})
             emit(path, data)
     print('Verified native ore models, states, items, mining tags and loot tables')
 

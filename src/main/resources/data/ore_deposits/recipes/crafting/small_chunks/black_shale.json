@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_black_shale"
+    }
+  ],
+  "result": {
+    "item": "ore_deposits:ore_chunk_black_shale"
+  }
+}

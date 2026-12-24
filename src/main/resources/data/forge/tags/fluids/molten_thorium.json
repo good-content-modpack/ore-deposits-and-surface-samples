@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "better_ore_geology:molten_thorium",
-    "better_ore_geology:flowing_molten_thorium"
+    "ore_deposits:molten_thorium",
+    "ore_deposits:flowing_molten_thorium"
   ]
 }

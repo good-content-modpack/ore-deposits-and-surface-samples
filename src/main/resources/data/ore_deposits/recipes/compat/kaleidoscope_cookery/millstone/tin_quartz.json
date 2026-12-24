@@ -1,0 +1,21 @@
+{
+  "type": "kaleidoscope_cookery:millstone",
+  "ingredient": {
+    "type": "forge:nbt",
+    "item": "ore_deposits:tin_quartz"
+  },
+  "results": [
+    {
+      "item": "ore_deposits:ore_chunk_tin_quartz"
+    },
+    {
+      "item": "minecraft:stone"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:ironstone",
+    "ore_deposits:deepslate_ironstone",
+    "ore_deposits:core_ironstone"
+  ]
+}

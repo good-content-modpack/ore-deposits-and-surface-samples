@@ -1,0 +1,25 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_highland_skarn"
+    },
+    {
+      "item": "createsifter:zinc_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:tungsten_concentrate",
+      "count": 1
+    }
+  ],
+  "waterlogged": true
+}

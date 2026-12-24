@@ -1,0 +1,16 @@
+{
+  "type": "kaleidoscope_cookery:millstone",
+  "ingredient": {
+    "item": "ore_deposits:core_black_shale"
+  },
+  "result": {
+    "item": "ore_deposits:ore_chunk_black_shale",
+    "count": 3
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

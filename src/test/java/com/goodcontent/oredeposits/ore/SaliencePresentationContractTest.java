@@ -1,0 +1,43 @@
+package com.goodcontent.oredeposits.ore;
+
+import com.goodcontent.oredeposits.salience.SalienceAspect;
+import org.junit.jupiter.api.Test;
+
+import javax.imageio.ImageIO;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+final class SaliencePresentationContractTest {
+    @Test
+    void oreTooltipsUseTheCanonicalEightCellBadgeFont() throws Exception {
+        byte[] badge = resource("/assets/ore_deposits/textures/gui/aspect_badges.png").readAllBytes();
+        assertEquals("70cf3d3146eff46e79a69adbb7cf6b5b3e53104a2b4f134588a9992048ad4c1e",
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(badge)));
+        var image = ImageIO.read(new java.io.ByteArrayInputStream(badge));
+        assertEquals(144, image.getWidth()); assertEquals(18, image.getHeight());
+        String font = new String(resource("/assets/ore_deposits/font/aspects.json").readAllBytes(), StandardCharsets.UTF_8);
+        assertTrue(font.contains(""));
+    }
+
+    @Test
+    void everyOreAspectHasItsOwnPhysicalOgg() throws Exception {
+        String sounds = new String(resource("/assets/ore_deposits/sounds.json").readAllBytes(), StandardCharsets.UTF_8);
+        for (SalienceAspect aspect : SalienceAspect.values()) {
+            assertTrue(sounds.contains("\"" + aspect.soundPath() + "\""), aspect.name());
+            assertTrue(sounds.contains("\"" + aspect.soundAsset() + "\""), aspect.name());
+            byte[] ogg = resource("/assets/" + aspect.soundAsset().replace(":", "/sounds/") + ".ogg").readAllBytes();
+            assertTrue(ogg.length > 8_000, aspect.name());
+            assertArrayEquals(new byte[]{'O', 'g', 'g', 'S'}, java.util.Arrays.copyOf(ogg, 4));
+        }
+    }
+
+    private InputStream resource(String path) {
+        InputStream stream = getClass().getResourceAsStream(path);
+        assertNotNull(stream, path);
+        return stream;
+    }
+}

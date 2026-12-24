@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "ore_face=0": {
+      "model": "ore_deposits:block/core_highland_skarn_0"
+    },
+    "ore_face=1": {
+      "model": "ore_deposits:block/core_highland_skarn_1"
+    },
+    "ore_face=2": {
+      "model": "ore_deposits:block/core_highland_skarn_2"
+    }
+  }
+}

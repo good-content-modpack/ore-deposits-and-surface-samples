@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "ore_deposits:lead_concentrate"
+  },
+  "result": {
+    "item": "fallout_wastelands_:lead_nugget",
+    "count": 4
+  },
+  "experience": 0.2,
+  "cookingtime": 240,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "fallout_wastelands_"
+    }
+  ]
+}

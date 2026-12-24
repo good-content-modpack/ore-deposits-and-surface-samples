@@ -1,0 +1,15 @@
+{
+  "type": "kaleidoscope_cookery:millstone",
+  "ingredient": {
+    "item": "ore_deposits:ore_chunk_ironstone"
+  },
+  "result": {
+    "item": "ore_deposits:crushed_ironstone"
+  },
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "kaleidoscope_cookery"
+    }
+  ]
+}

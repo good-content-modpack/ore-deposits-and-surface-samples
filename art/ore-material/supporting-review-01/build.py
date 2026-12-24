@@ -2,7 +2,7 @@
 import hashlib,io,json,os,shutil,sys,zipfile
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-ROOT=Path(__file__).resolve().parent;SOURCE=Path('/tmp/codex-image-check.c6qlCU/supporting-art-01/masters');APPROVED=ROOT.parent/'review-06';JAR=Path('/home/dev/better-content-modpack/mods/better-ore-geology-0.3.0.jar');NS='assets/better_ore_geology/';T=ROOT/'textures';GL=ROOT/'glyphs';SPECS=json.loads((ROOT/'layout.json').read_text());FAM=list(SPECS)[:8];NN=Image.Resampling.NEAREST;H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+ROOT=Path(__file__).resolve().parent;SOURCE=Path('/tmp/codex-image-check.c6qlCU/supporting-art-01/masters');APPROVED=ROOT.parent/'review-06';JAR=Path('/home/dev/good-content-modpack/mods/ore-deposits-and-surface-samples-0.3.0.jar');NS='assets/ore_deposits/';T=ROOT/'textures';GL=ROOT/'glyphs';SPECS=json.loads((ROOT/'layout.json').read_text());FAM=list(SPECS)[:8];NN=Image.Resampling.NEAREST;H=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 
 def key(rgb):
  r,g,b=rgb[:3];return min(r,b)>105 and min(r,b)>1.6*g+19 and abs(r-b)<92 and max(r,b)>150
@@ -86,7 +86,7 @@ def gallery(directrefs):
  text(28,570,'Concentrates and salt',29,fg,True);text(348,579,'* Packaged artwork with no direct item-model layer0 reference in the staged JAR.',18,muted)
  cc=sorted([i for ids in SPECS.values() for i in ids if i.endswith('_concentrate')]);
  for i,id in enumerate(cc):
-  cx=82+(i%13)*138;y=649+(i//13)*110;tile(id,cx,y,5);label=id.split('/')[1].removesuffix('_concentrate').replace('_',' ').title();text(cx,y+38,label+(' *' if 'better_ore_geology:'+id not in directrefs else ''),16,fg,anchor='mt')
+  cx=82+(i%13)*138;y=649+(i//13)*110;tile(id,cx,y,5);label=id.split('/')[1].removesuffix('_concentrate').replace('_',' ').title();text(cx,y+38,label+(' *' if 'ore_deposits:'+id not in directrefs else ''),16,fg,anchor='mt')
  d.line((28,833,1796,833),fill='#3a4948',width=1);text(28,853,'Gem chips, buckets and seep',27,fg,True);text(958,853,'Aspect badges',27,fg,True);text(1184,862,'Five active slots; three legacy slots retained.',18,muted)
  for i,(id,lab) in enumerate([('item/amethyst_chip','Amethyst chip'),('item/diamond_chip','Diamond chip'),('item/emerald_chip','Emerald chip'),('item/molten_thorium_bucket','Thorium bucket'),('item/molten_titanium_bucket','Titanium bucket'),('block/oil_bearing_shale','Oil-bearing shale')]):
   cx=94+i*151;tile(id,cx,958,5);text(cx,1012,lab,18,fg,anchor='mt')

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ore_deposits:fallout_wasteland",
+  "features": "ore_deposits:fallout_copper_bloom_echo",
+  "step": "underground_ores"
+}

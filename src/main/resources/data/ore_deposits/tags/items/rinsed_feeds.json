@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:rinsed_coal_measures",
+    "ore_deposits:rinsed_ironstone",
+    "ore_deposits:rinsed_copper_bloom",
+    "ore_deposits:rinsed_tin_quartz",
+    "ore_deposits:rinsed_brassroot",
+    "ore_deposits:rinsed_highland_skarn",
+    "ore_deposits:rinsed_ghostpitch",
+    "ore_deposits:rinsed_embercrown",
+    "ore_deposits:rinsed_black_shale"
+  ]
+}

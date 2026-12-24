@@ -130,15 +130,15 @@
     "targets": [
       {
         "tag": "minecraft:stone_ore_replaceables",
-        "state": "better_ore_geology:embercrown"
+        "state": "ore_deposits:embercrown"
       },
       {
         "tag": "minecraft:deepslate_ore_replaceables",
-        "state": "better_ore_geology:deepslate_embercrown"
+        "state": "ore_deposits:deepslate_embercrown"
       },
       {
-        "tag": "better_ore_geology:embercrown_sediments",
-        "state": "better_ore_geology:embercrown"
+        "tag": "ore_deposits:embercrown_sediments",
+        "state": "ore_deposits:embercrown"
       }
     ]
   },
@@ -159,7 +159,7 @@
     "home_count": 2,
     "echo_rarity": 12,
     "baseline_supply": 18,
-    "biomes": "#better_ore_geology:twilight_biomes",
+    "biomes": "#ore_deposits:twilight_biomes",
     "targets": [
       {
         "tag": "minecraft:stone_ore_replaceables",
@@ -184,11 +184,11 @@
     "home_count": 8,
     "echo_count": 1,
     "baseline_supply": 432,
-    "biomes": "#better_ore_geology:fallout_wasteland",
+    "biomes": "#ore_deposits:fallout_wasteland",
     "targets": [
       {
-        "tag": "better_ore_geology:fallout_wasteland_stone",
-        "state": "better_ore_geology:coal_measures"
+        "tag": "ore_deposits:fallout_wasteland_stone",
+        "state": "ore_deposits:coal_measures"
       }
     ]
   },
@@ -209,11 +209,11 @@
     "home_count": 7,
     "echo_count": 1,
     "baseline_supply": 280,
-    "biomes": "#better_ore_geology:fallout_wasteland",
+    "biomes": "#ore_deposits:fallout_wasteland",
     "targets": [
       {
-        "tag": "better_ore_geology:fallout_wasteland_stone",
-        "state": "better_ore_geology:ironstone"
+        "tag": "ore_deposits:fallout_wasteland_stone",
+        "state": "ore_deposits:ironstone"
       }
     ]
   },
@@ -234,11 +234,11 @@
     "home_count": 7,
     "echo_count": 1,
     "baseline_supply": 240,
-    "biomes": "#better_ore_geology:fallout_wasteland",
+    "biomes": "#ore_deposits:fallout_wasteland",
     "targets": [
       {
-        "tag": "better_ore_geology:fallout_wasteland_stone",
-        "state": "better_ore_geology:copper_bloom"
+        "tag": "ore_deposits:fallout_wasteland_stone",
+        "state": "ore_deposits:copper_bloom"
       }
     ]
   },
@@ -259,11 +259,11 @@
     "home_count": 4,
     "echo_rarity": 2,
     "baseline_supply": 84,
-    "biomes": "#better_ore_geology:fallout_wasteland",
+    "biomes": "#ore_deposits:fallout_wasteland",
     "targets": [
       {
-        "tag": "better_ore_geology:fallout_wasteland_stone",
-        "state": "better_ore_geology:tin_quartz"
+        "tag": "ore_deposits:fallout_wasteland_stone",
+        "state": "ore_deposits:tin_quartz"
       }
     ]
   },
@@ -284,10 +284,10 @@
     "home_count": 2,
     "echo_rarity": 12,
     "baseline_supply": 18,
-    "biomes": "#better_ore_geology:fallout_wasteland",
+    "biomes": "#ore_deposits:fallout_wasteland",
     "targets": [
       {
-        "tag": "better_ore_geology:fallout_wasteland_stone",
+        "tag": "ore_deposits:fallout_wasteland_stone",
         "state": "minecraft:gold_ore"
       }
     ]

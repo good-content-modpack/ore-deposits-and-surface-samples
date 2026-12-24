@@ -1,0 +1,40 @@
+{
+  "id": "brassroot",
+  "display_name": "Brassroot Deposit",
+  "variants": [
+    {
+      "host": "stone",
+      "block_id": "brassroot",
+      "texture_mode": "cube_sided",
+      "textures": {
+        "north": "ore_deposits:block/body/brassroot/margin_0",
+        "east": "ore_deposits:block/body/brassroot/margin_0",
+        "south": "ore_deposits:block/body/brassroot/margin_0",
+        "west": "ore_deposits:block/body/brassroot/margin_0",
+        "up": "ore_deposits:block/body/brassroot/margin_0",
+        "down": "ore_deposits:block/body/brassroot/margin_0"
+      },
+      "copy_properties_from": "minecraft:stone"
+    },
+    {
+      "host": "deepslate",
+      "block_id": "deepslate_brassroot",
+      "texture_mode": "cube_sided",
+      "textures": {
+        "north": "ore_deposits:block/body/deepslate_brassroot/margin_0",
+        "east": "ore_deposits:block/body/deepslate_brassroot/margin_0",
+        "south": "ore_deposits:block/body/deepslate_brassroot/margin_0",
+        "west": "ore_deposits:block/body/deepslate_brassroot/margin_0",
+        "up": "ore_deposits:block/body/deepslate_brassroot/margin_0_top",
+        "down": "ore_deposits:block/body/deepslate_brassroot/margin_0_top"
+      },
+      "copy_properties_from": "minecraft:deepslate"
+    }
+  ],
+  "tags": [
+    "minecraft:mineable/pickaxe",
+    "forge:ores",
+    "forge:ores/zinc",
+    "forge:ores/lead"
+  ]
+}

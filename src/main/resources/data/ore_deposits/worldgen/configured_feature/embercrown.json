@@ -1,0 +1,39 @@
+{
+  "type": "ore_deposits:geological_deposit",
+  "config": {
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        },
+        "state": {
+          "Name": "ore_deposits:embercrown"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        },
+        "state": {
+          "Name": "ore_deposits:deepslate_embercrown"
+        }
+      },
+      {
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "ore_deposits:embercrown_sediments"
+        },
+        "state": {
+          "Name": "ore_deposits:embercrown"
+        }
+      }
+    ],
+    "morphology": "shoreline_strand_lenses",
+    "block_budget": 16,
+    "budget_spread": 4,
+    "deposit_class": "home",
+    "discard_chance_on_air_exposure": 0.0
+  }
+}

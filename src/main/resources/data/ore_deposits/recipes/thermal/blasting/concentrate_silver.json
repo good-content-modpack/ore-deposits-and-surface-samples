@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "ore_deposits:silver_concentrate"
+  },
+  "result": {
+    "item": "occultism:silver_nugget",
+    "count": 4
+  },
+  "experience": 0.2,
+  "cookingtime": 120,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "occultism"
+    }
+  ]
+}

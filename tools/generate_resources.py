@@ -202,7 +202,7 @@ def ore_chunk_loot_table(block_id: str, chunk_id: str) -> dict[str, object]:
                         "children": [
                             {
                                 "type": "minecraft:item",
-                                "name": f"better_ore_geology:{block_id}",
+                                "name": f"ore_deposits:{block_id}",
                                 "conditions": [
                                     {
                                         "condition": "minecraft:match_tool",
@@ -219,7 +219,7 @@ def ore_chunk_loot_table(block_id: str, chunk_id: str) -> dict[str, object]:
                             },
                             {
                                 "type": "minecraft:item",
-                                "name": f"better_ore_geology:{chunk_id}",
+                                "name": f"ore_deposits:{chunk_id}",
                             },
                         ],
                     }
@@ -231,16 +231,16 @@ def ore_chunk_loot_table(block_id: str, chunk_id: str) -> dict[str, object]:
 
 
 def generate_ore_chunks() -> None:
-    ore_dir = RESOURCES / "data" / "better_ore_geology" / "better_ore_geology"
-    item_model_dir = RESOURCES / "assets" / "better_ore_geology" / "models" / "item"
-    item_texture_dir = RESOURCES / "assets" / "better_ore_geology" / "textures" / "item"
-    loot_dir = RESOURCES / "data" / "better_ore_geology" / "loot_tables" / "blocks"
-    recipe_dir = RESOURCES / "data" / "better_ore_geology" / "recipes"
+    ore_dir = RESOURCES / "data" / "ore_deposits" / "ore_deposits"
+    item_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "item"
+    item_texture_dir = RESOURCES / "assets" / "ore_deposits" / "textures" / "item"
+    loot_dir = RESOURCES / "data" / "ore_deposits" / "loot_tables" / "blocks"
+    recipe_dir = RESOURCES / "data" / "ore_deposits" / "recipes"
     chunk_crushing_dir = recipe_dir / "compat" / "create" / "crushing" / "ore_chunks"
     chunk_milling_dir = recipe_dir / "compat" / "create" / "milling" / "ore_chunks"
     reassembly_dir = recipe_dir / "crafting" / "ore_reassembly"
-    chunk_tag_path = RESOURCES / "data" / "better_ore_geology" / "tags" / "items" / "ore_chunks.json"
-    lang_path = RESOURCES / "assets" / "better_ore_geology" / "lang" / "en_us.json"
+    chunk_tag_path = RESOURCES / "data" / "ore_deposits" / "tags" / "items" / "ore_chunks.json"
+    lang_path = RESOURCES / "assets" / "ore_deposits" / "lang" / "en_us.json"
 
     for path in item_model_dir.glob("ore_chunk_*.json"):
         path.unlink()
@@ -250,7 +250,7 @@ def generate_ore_chunks() -> None:
 
     lang = json.loads(lang_path.read_text(encoding="utf-8"))
     for key in list(lang):
-        if key.startswith("item.better_ore_geology.ore_chunk_"):
+        if key.startswith("item.ore_deposits.ore_chunk_"):
             del lang[key]
 
     chunk_ids = []
@@ -267,28 +267,28 @@ def generate_ore_chunks() -> None:
         if not texture_path.is_file():
             raise RuntimeError(f"missing ore chunk texture: {texture_path.relative_to(ROOT)}")
 
-        chunk_ids.append(f"better_ore_geology:{chunk_id}")
+        chunk_ids.append(f"ore_deposits:{chunk_id}")
         write_json(
             item_model_dir / f"{chunk_id}.json",
             {
                 "parent": "minecraft:item/generated",
-                "textures": {"layer0": f"better_ore_geology:item/{chunk_id}"},
+                "textures": {"layer0": f"ore_deposits:item/{chunk_id}"},
             },
         )
-        lang[f"item.better_ore_geology.{chunk_id}"] = ore_chunk_display_name(definition["display_name"])
+        lang[f"item.ore_deposits.{chunk_id}"] = ore_chunk_display_name(definition["display_name"])
 
         write_json(
             chunk_crushing_dir / f"{primary_block_id}.json",
             {
                 "type": "create:crushing",
                 "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                "ingredients": [{"item": f"better_ore_geology:{chunk_id}"}],
+                "ingredients": [{"item": f"ore_deposits:{chunk_id}"}],
                 "processingTime": 400,
                 "results": [
-                    {"item": f"better_ore_geology:{crushed_id}"},
-                    {"item": f"better_ore_geology:{crushed_id}", "chance": 0.3},
-                    {"item": f"better_ore_geology:{crushed_id}", "chance": 0.3},
-                    {"item": f"better_ore_geology:{crushed_id}", "chance": 0.3},
+                    {"item": f"ore_deposits:{crushed_id}"},
+                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
+                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
+                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
                 ],
             },
         )
@@ -297,11 +297,11 @@ def generate_ore_chunks() -> None:
             {
                 "type": "create:milling",
                 "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                "ingredients": [{"item": f"better_ore_geology:{chunk_id}"}],
+                "ingredients": [{"item": f"ore_deposits:{chunk_id}"}],
                 "processingTime": 400,
                 "results": [
-                    {"item": f"better_ore_geology:{crushed_id}"},
-                    {"item": f"better_ore_geology:{crushed_id}", "chance": 0.1},
+                    {"item": f"ore_deposits:{crushed_id}"},
+                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.1},
                 ],
             },
         )
@@ -315,10 +315,10 @@ def generate_ore_chunks() -> None:
                 {
                     "type": "create:crushing",
                     "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                    "ingredients": [{"type": "forge:nbt", "item": f"better_ore_geology:{block_id}"}],
+                    "ingredients": [{"type": "forge:nbt", "item": f"ore_deposits:{block_id}"}],
                     "processingTime": 250,
                     "results": [
-                        {"item": f"better_ore_geology:{chunk_id}"},
+                        {"item": f"ore_deposits:{chunk_id}"},
                         {"item": host_block_id},
                     ],
                 },
@@ -328,10 +328,10 @@ def generate_ore_chunks() -> None:
                 {
                     "type": "minecraft:crafting_shapeless",
                     "ingredients": [
-                        {"item": f"better_ore_geology:{chunk_id}"},
+                        {"item": f"ore_deposits:{chunk_id}"},
                         {"item": host_block_id},
                     ],
-                    "result": {"item": f"better_ore_geology:{block_id}"},
+                    "result": {"item": f"ore_deposits:{block_id}"},
                 },
             )
 
@@ -446,13 +446,13 @@ def generate_surface_sample_texture(path: Path, palette: list[str], pattern: lis
 
 
 def generate_surface_samples(*, art_only: bool = False, model_families: tuple[str, ...] = ()) -> None:
-    ore_dir = RESOURCES / "data" / "better_ore_geology" / "better_ore_geology"
-    blockstate_dir = RESOURCES / "assets" / "better_ore_geology" / "blockstates"
-    block_model_dir = RESOURCES / "assets" / "better_ore_geology" / "models" / "block"
-    block_texture_dir = RESOURCES / "assets" / "better_ore_geology" / "textures" / "block"
-    item_model_dir = RESOURCES / "assets" / "better_ore_geology" / "models" / "item"
-    loot_dir = RESOURCES / "data" / "better_ore_geology" / "loot_tables" / "blocks"
-    lang_path = RESOURCES / "assets" / "better_ore_geology" / "lang" / "en_us.json"
+    ore_dir = RESOURCES / "data" / "ore_deposits" / "ore_deposits"
+    blockstate_dir = RESOURCES / "assets" / "ore_deposits" / "blockstates"
+    block_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "block"
+    block_texture_dir = RESOURCES / "assets" / "ore_deposits" / "textures" / "block"
+    item_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "item"
+    loot_dir = RESOURCES / "data" / "ore_deposits" / "loot_tables" / "blocks"
+    lang_path = RESOURCES / "assets" / "ore_deposits" / "lang" / "en_us.json"
     lang = json.loads(lang_path.read_text(encoding="utf-8"))
 
     selected = ROOT / 'art/ore-material/supporting-review-01/textures/block'
@@ -467,7 +467,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
         if not model_families and family not in ("black_shale", "highland_skarn", "ghostpitch", "embercrown"):
             shutil.copyfile(selected / f'{sample_id}.png', block_texture_dir / f'{sample_id}.png')
         definitions.append((
-            sample_id, definition["display_name"].removesuffix(" Deposit"), f"better_ore_geology:block/{sample_id}",
+            sample_id, definition["display_name"].removesuffix(" Deposit"), f"ore_deposits:block/{sample_id}",
         ))
     if art_only:
         # Keep the checked-in chip shapes and UV crops intact when refreshing art.
@@ -484,7 +484,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
         if missing:
             raise ValueError(f"unknown surface sample families: {sorted(missing)}")
     else:
-        definitions.append(("oil_seep", "Oil Seep", f"better_ore_geology:block/{OIL_SHALE_TEXTURE}"))
+        definitions.append(("oil_seep", "Oil Seep", f"ore_deposits:block/{OIL_SHALE_TEXTURE}"))
         shutil.copyfile(selected / f'{OIL_SHALE_TEXTURE}.png', block_texture_dir / f'{OIL_SHALE_TEXTURE}.png')
 
         for directory, patterns in (
@@ -498,7 +498,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
                     path.unlink()
 
         for key in list(lang):
-            if key.startswith(("block.better_ore_geology.crushed_", "block.better_ore_geology.surface_sample_")):
+            if key.startswith(("block.ore_deposits.crushed_", "block.ore_deposits.surface_sample_")):
                 del lang[key]
 
     geometry_signatures = set()
@@ -519,7 +519,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
                 },
             )
             for rotation in [0, 90, 180, 270]:
-                variants.append({"model": f"better_ore_geology:block/{model_id}", "y": rotation})
+                variants.append({"model": f"ore_deposits:block/{model_id}", "y": rotation})
         write_json(
             blockstate_dir / f"{block_id}.json",
             {"variants": {"waterlogged=false": variants, "waterlogged=true": variants}},
@@ -539,7 +539,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
                         "entries": [
                             {
                                 "type": "minecraft:item",
-                                "name": f"better_ore_geology:{drop_block_id}",
+                                "name": f"ore_deposits:{drop_block_id}",
                             }
                         ],
                         "conditions": [{"condition": "minecraft:survives_explosion"}],
@@ -552,7 +552,7 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
             write_json(
                 item_model_dir / f"{block_id}.json",
                 {
-                    "parent": f"better_ore_geology:block/{block_id}_2",
+                    "parent": f"ore_deposits:block/{block_id}_2",
                     "display": {
                         "gui": {
                             "rotation": [30, 225, 0],
@@ -563,9 +563,9 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
                 },
             )
         if block_id.startswith("surface_sample_"):
-            lang[f"block.better_ore_geology.{block_id}"] = f"Surface Sample: {display_name}"
+            lang[f"block.ore_deposits.{block_id}"] = f"Surface Sample: {display_name}"
         else:
-            lang[f"block.better_ore_geology.{block_id}"] = display_name
+            lang[f"block.ore_deposits.{block_id}"] = display_name
 
         signature = json.dumps(block_geometry, sort_keys=True)
         if signature in geometry_signatures:
@@ -590,17 +590,17 @@ def main() -> None:
 
     spec = json.loads(LEGACY_SPEC_PATH.read_text(encoding="utf-8"))
 
-    ore_dir = RESOURCES / "data" / "better_ore_geology" / "better_ore_geology"
-    worldgen_dir = RESOURCES / "data" / "better_ore_geology" / "realistic_ore_generation"
-    disabled_dir = RESOURCES / "data" / "better_ore_geology" / "disabled_placed_features"
-    configured_feature_dir = RESOURCES / "data" / "better_ore_geology" / "worldgen" / "configured_feature"
-    placed_feature_dir = RESOURCES / "data" / "better_ore_geology" / "worldgen" / "placed_feature"
-    biome_modifier_dir = RESOURCES / "data" / "better_ore_geology" / "forge" / "biome_modifier"
-    texture_dir = RESOURCES / "assets" / "better_ore_geology" / "textures" / "block"
-    blockstate_dir = RESOURCES / "assets" / "better_ore_geology" / "blockstates"
-    block_model_dir = RESOURCES / "assets" / "better_ore_geology" / "models" / "block"
-    item_model_dir = RESOURCES / "assets" / "better_ore_geology" / "models" / "item"
-    loot_dir = RESOURCES / "data" / "better_ore_geology" / "loot_tables" / "blocks"
+    ore_dir = RESOURCES / "data" / "ore_deposits" / "ore_deposits"
+    worldgen_dir = RESOURCES / "data" / "ore_deposits" / "realistic_ore_generation"
+    disabled_dir = RESOURCES / "data" / "ore_deposits" / "disabled_placed_features"
+    configured_feature_dir = RESOURCES / "data" / "ore_deposits" / "worldgen" / "configured_feature"
+    placed_feature_dir = RESOURCES / "data" / "ore_deposits" / "worldgen" / "placed_feature"
+    biome_modifier_dir = RESOURCES / "data" / "ore_deposits" / "forge" / "biome_modifier"
+    texture_dir = RESOURCES / "assets" / "ore_deposits" / "textures" / "block"
+    blockstate_dir = RESOURCES / "assets" / "ore_deposits" / "blockstates"
+    block_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "block"
+    item_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "item"
+    loot_dir = RESOURCES / "data" / "ore_deposits" / "loot_tables" / "blocks"
 
     for directory in [
         ore_dir,
@@ -639,7 +639,7 @@ def main() -> None:
                         "host": "stone",
                         "block_id": stone_block,
                         "texture_mode": "cube_all",
-                        "textures": {"all": f"better_ore_geology:block/{stone_block}"},
+                        "textures": {"all": f"ore_deposits:block/{stone_block}"},
                         "copy_properties_from": "minecraft:stone",
                     },
                     {
@@ -647,9 +647,9 @@ def main() -> None:
                         "block_id": deepslate_block,
                         "texture_mode": "cube_column_like",
                         "textures": {
-                            "side": f"better_ore_geology:block/{deepslate_block}_side",
-                            "top": f"better_ore_geology:block/{deepslate_block}_top",
-                            "bottom": f"better_ore_geology:block/{deepslate_block}_bottom",
+                            "side": f"ore_deposits:block/{deepslate_block}_side",
+                            "top": f"ore_deposits:block/{deepslate_block}_top",
+                            "bottom": f"ore_deposits:block/{deepslate_block}_bottom",
                         },
                         "copy_properties_from": "minecraft:deepslate",
                     },
@@ -663,30 +663,30 @@ def main() -> None:
         shutil.copyfile(ROOT / "textures" / "deepslate" / f"{source_id}_deepslate_top.png", texture_dir / f"{deepslate_block}_top.png")
         shutil.copyfile(ROOT / "textures" / "deepslate" / f"{source_id}_deepslate_bottom.png", texture_dir / f"{deepslate_block}_bottom.png")
 
-        write_json(blockstate_dir / f"{stone_block}.json", {"variants": {"": {"model": f"better_ore_geology:block/{stone_block}"}}})
-        write_json(block_model_dir / f"{stone_block}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"better_ore_geology:block/{stone_block}"}})
-        write_json(item_model_dir / f"{stone_block}.json", {"parent": f"better_ore_geology:block/{stone_block}"})
+        write_json(blockstate_dir / f"{stone_block}.json", {"variants": {"": {"model": f"ore_deposits:block/{stone_block}"}}})
+        write_json(block_model_dir / f"{stone_block}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"ore_deposits:block/{stone_block}"}})
+        write_json(item_model_dir / f"{stone_block}.json", {"parent": f"ore_deposits:block/{stone_block}"})
 
-        write_json(blockstate_dir / f"{deepslate_block}.json", {"variants": {"": {"model": f"better_ore_geology:block/{deepslate_block}"}}})
+        write_json(blockstate_dir / f"{deepslate_block}.json", {"variants": {"": {"model": f"ore_deposits:block/{deepslate_block}"}}})
         write_json(
             block_model_dir / f"{deepslate_block}.json",
             {
                 "parent": "minecraft:block/cube_bottom_top",
                 "textures": {
-                    "side": f"better_ore_geology:block/{deepslate_block}_side",
-                    "top": f"better_ore_geology:block/{deepslate_block}_top",
-                    "bottom": f"better_ore_geology:block/{deepslate_block}_bottom",
+                    "side": f"ore_deposits:block/{deepslate_block}_side",
+                    "top": f"ore_deposits:block/{deepslate_block}_top",
+                    "bottom": f"ore_deposits:block/{deepslate_block}_bottom",
                 },
             },
         )
-        write_json(item_model_dir / f"{deepslate_block}.json", {"parent": f"better_ore_geology:block/{deepslate_block}"})
+        write_json(item_model_dir / f"{deepslate_block}.json", {"parent": f"ore_deposits:block/{deepslate_block}"})
 
         loot_template = lambda name: {
             "type": "minecraft:block",
             "pools": [
                 {
                     "rolls": 1.0,
-                    "entries": [{"type": "minecraft:item", "name": f"better_ore_geology:{name}"}],
+                    "entries": [{"type": "minecraft:item", "name": f"ore_deposits:{name}"}],
                     "conditions": [{"condition": "minecraft:survives_explosion"}],
                 }
             ],
@@ -694,11 +694,11 @@ def main() -> None:
         write_json(loot_dir / f"{stone_block}.json", loot_template(stone_block))
         write_json(loot_dir / f"{deepslate_block}.json", loot_template(deepslate_block))
 
-        lang[f"block.better_ore_geology.{stone_block}"] = display_name
-        lang[f"block.better_ore_geology.{deepslate_block}"] = f"Deepslate {display_name}"
+        lang[f"block.ore_deposits.{stone_block}"] = display_name
+        lang[f"block.ore_deposits.{deepslate_block}"] = f"Deepslate {display_name}"
 
         for block_id in [stone_block, deepslate_block]:
-            full_id = f"better_ore_geology:{block_id}"
+            full_id = f"ore_deposits:{block_id}"
             append_tag_value(tag_files, RESOURCES / "data" / "minecraft" / "tags" / "blocks" / "mineable" / "pickaxe.json", full_id)
 
             for tag in tags:
@@ -709,7 +709,7 @@ def main() -> None:
 
         y_bands = ore.get("y_bands", {})
         for variant in ["stone", "deepslate"]:
-            target_tag = "better_ore_geology:overworld_ore_replaceables"
+            target_tag = "ore_deposits:overworld_ore_replaceables"
             band = y_bands.get(variant)
             if not band:
                 continue
@@ -745,7 +745,7 @@ def main() -> None:
                                     "tag": target_tag,
                                 },
                                 "state": {
-                                    "Name": f"better_ore_geology:{stone_block if variant == 'stone' else deepslate_block}"
+                                    "Name": f"ore_deposits:{stone_block if variant == 'stone' else deepslate_block}"
                                 },
                             }
                         ],
@@ -764,7 +764,7 @@ def main() -> None:
             write_json(
                 placed_feature_dir / f"{feature_id}.json",
                 {
-                    "feature": f"better_ore_geology:{feature_id}",
+                    "feature": f"ore_deposits:{feature_id}",
                     "placement": [
                         {"type": "minecraft:count", "count": worldgen_definition["count_per_chunk"]},
                         {"type": "minecraft:in_square"},
@@ -779,13 +779,13 @@ def main() -> None:
                 {
                     "type": "forge:add_features",
                     "biomes": worldgen_definition["biome_filter"],
-                    "features": f"better_ore_geology:{feature_id}",
+                    "features": f"ore_deposits:{feature_id}",
                     "step": worldgen_definition["generation_step"],
                 },
             )
 
     write_json(disabled_dir / "vanilla.json", {"features": DISABLED_VANILLA_FEATURES})
-    write_json(RESOURCES / "assets" / "better_ore_geology" / "lang" / "en_us.json", lang)
+    write_json(RESOURCES / "assets" / "ore_deposits" / "lang" / "en_us.json", lang)
     write_json(
         biome_modifier_dir / "remove_disabled_vanilla_ores.json",
         {

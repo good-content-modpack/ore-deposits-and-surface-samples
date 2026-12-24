@@ -1,0 +1,9 @@
+{
+  "biomes": "#ore_deposits:twilight_biomes",
+  "steps": [
+    "underground_ores"
+  ],
+  "features": [
+    "twilightforest:legacy_gold_ore"
+  ]
+}

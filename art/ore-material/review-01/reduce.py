@@ -4,7 +4,7 @@ import hashlib,json
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 ROOT=Path(__file__).resolve().parent
 NAMES=['coal_measures','ironstone','copper_bloom','tin_quartz','brassroot','evaporite_beds','hotstone','black_shale']
-HOST=Path('/home/dev/mod_source/better-ore-geology/art/host-textures/minecraft-1.20.1/stone.png')
+HOST=Path('/home/dev/mod_source/ore-deposits-and-surface-samples/art/host-textures/minecraft-1.20.1/stone.png')
 NN=Image.Resampling.NEAREST
 
 def keyed(p):

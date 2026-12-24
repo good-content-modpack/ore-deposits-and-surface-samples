@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "ore_face=0": {
+      "model": "ore_deposits:block/deepslate_coal_measures_margin_0"
+    },
+    "ore_face=1": {
+      "model": "ore_deposits:block/deepslate_coal_measures_margin_1"
+    },
+    "ore_face=2": {
+      "model": "ore_deposits:block/deepslate_coal_measures_margin_2"
+    }
+  }
+}

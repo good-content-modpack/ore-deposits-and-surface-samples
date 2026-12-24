@@ -1,6 +1,6 @@
 # Supporting ore art — first review
 
-Approved for use; see [approval and checksum pin](../APPROVED.md). Approval is not installation or in-game verification. The approved ore body textures in `../review-06/` are references only. The reviewed inventory is the 65 non-deposit PNGs in `better-ore-geology-0.3.0.jar`, not the old deposit renderer's 1,536 faces/overlays or the mod's audio.
+Approved for use; see [approval and checksum pin](../APPROVED.md). Approval is not installation or in-game verification. The approved ore body textures in `../review-06/` are references only. The reviewed inventory is the 65 non-deposit PNGs in `ore-deposits-and-surface-samples-0.3.0.jar`, not the old deposit renderer's 1,536 faces/overlays or the mod's audio.
 
 ## What to review
 

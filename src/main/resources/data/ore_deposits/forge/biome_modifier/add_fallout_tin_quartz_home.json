@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ore_deposits:fallout_wasteland",
+  "features": "ore_deposits:fallout_tin_quartz_home",
+  "step": "underground_ores"
+}

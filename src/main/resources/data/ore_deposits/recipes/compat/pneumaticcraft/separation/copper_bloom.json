@@ -1,0 +1,39 @@
+{
+  "type": "pneumaticcraft:pressure_chamber",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "pneumaticcraft"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "bloodmagic"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "pneumaticcraft:stacked_item",
+      "item": "ore_deposits:rinsed_copper_bloom",
+      "count": 4
+    }
+  ],
+  "pressure": 2.0,
+  "results": [
+    {
+      "item": "ore_deposits:copper_concentrate",
+      "count": 4
+    },
+    {
+      "item": "bloodmagic:sulfur",
+      "count": 2
+    },
+    {
+      "item": "ore_deposits:iron_concentrate",
+      "count": 1
+    },
+    {
+      "item": "ore_deposits:gold_concentrate",
+      "count": 1
+    }
+  ]
+}

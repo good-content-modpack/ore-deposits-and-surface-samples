@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#ore_deposits:aether_biomes",
+  "features": "ore_deposits:ironstone_aether",
+  "step": "underground_ores"
+}

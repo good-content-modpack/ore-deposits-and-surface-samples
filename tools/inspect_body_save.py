@@ -24,11 +24,11 @@ for x in range(x0,x1+1):
             pal,bits,arr=sections[y//16];idx=(y%16)*256+(z%16)*16+x%16;per=64//bits;name,slot=pal[0 if len(pal)==1 else (arr[idx//per]>>((idx%per)*bits))&((1<<bits)-1)]
             if slot>=0 and name.split(':')[1].endswith(args.family):
                 assert slot < 3, (name, slot)
-                core = name == 'better_ore_geology:core_' + args.family
+                core = name == 'ore_deposits:core_' + args.family
                 if args.split is not None and not core:
                     left = 'sandstone' if args.family == 'embercrown' else 'andesite'
                     right = 'deepslate_' if args.family == 'ghostpitch' else ''
-                    prefix = f'excavated_variants:{left}_' if x < args.split else f'better_ore_geology:{right}'
+                    prefix = f'excavated_variants:{left}_' if x < args.split else f'ore_deposits:{right}'
                     assert name == prefix + args.family, (x, y, z, name, prefix + args.family)
                 cells[x,y,z] = (slot, core)
                 counts[(name,'core' if core else 'margin')] += 1

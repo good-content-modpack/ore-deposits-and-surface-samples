@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:embercrown",
+    "ore_deposits:deepslate_embercrown",
+    "ore_deposits:core_embercrown"
+  ]
+}

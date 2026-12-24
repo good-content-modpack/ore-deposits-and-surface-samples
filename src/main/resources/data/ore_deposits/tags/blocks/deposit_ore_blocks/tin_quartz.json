@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "ore_deposits:tin_quartz",
+    "ore_deposits:deepslate_tin_quartz",
+    "ore_deposits:core_tin_quartz"
+  ]
+}

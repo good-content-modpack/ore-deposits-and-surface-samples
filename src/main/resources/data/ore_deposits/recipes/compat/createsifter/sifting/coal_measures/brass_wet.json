@@ -1,0 +1,30 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_coal_measures"
+    },
+    {
+      "item": "createsifter:brass_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "minecraft:coal",
+      "count": 2
+    },
+    {
+      "item": "ore_deposits:iron_concentrate",
+      "count": 1,
+      "chance": 0.05
+    }
+  ],
+  "waterlogged": true
+}

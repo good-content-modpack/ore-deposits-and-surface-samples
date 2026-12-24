@@ -1,0 +1,39 @@
+{
+  "type": "createsifter:sifting",
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "createsifter"
+    },
+    {
+      "type": "forge:mod_loaded",
+      "modid": "bloodmagic"
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "ore_deposits:crushed_copper_bloom"
+    },
+    {
+      "item": "createsifter:zinc_mesh"
+    }
+  ],
+  "processingTime": 500,
+  "results": [
+    {
+      "item": "ore_deposits:copper_concentrate",
+      "count": 1
+    },
+    {
+      "item": "bloodmagic:sulfur",
+      "count": 2,
+      "chance": 0.125
+    },
+    {
+      "item": "ore_deposits:iron_concentrate",
+      "count": 1,
+      "chance": 0.0625
+    }
+  ],
+  "waterlogged": true
+}

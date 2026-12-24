@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "ore_deposits:uranium_concentrate"
+  },
+  "result": {
+    "item": "alexscaves:uranium_shard",
+    "count": 4
+  },
+  "experience": 0.2,
+  "cookingtime": 240,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "alexscaves"
+    }
+  ]
+}

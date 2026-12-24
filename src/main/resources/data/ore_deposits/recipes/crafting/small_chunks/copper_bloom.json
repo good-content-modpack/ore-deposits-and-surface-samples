@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    },
+    {
+      "item": "ore_deposits:small_ore_chunk_copper_bloom"
+    }
+  ],
+  "result": {
+    "item": "ore_deposits:ore_chunk_copper_bloom"
+  }
+}

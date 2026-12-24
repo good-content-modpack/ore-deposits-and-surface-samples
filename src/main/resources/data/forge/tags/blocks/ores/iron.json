@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "better_ore_geology:core_ironstone",
-    "better_ore_geology:deepslate_ironstone",
-    "better_ore_geology:ironstone"
+    "ore_deposits:core_ironstone",
+    "ore_deposits:deepslate_ironstone",
+    "ore_deposits:ironstone"
   ]
 }

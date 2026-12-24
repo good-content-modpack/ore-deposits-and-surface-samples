@@ -1,0 +1,168 @@
+{
+  "variants": {
+    "waterlogged=false": [
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 270
+      }
+    ],
+    "waterlogged=true": [
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_0",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_1",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_2",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_3",
+        "y": 270
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 0
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 90
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 180
+      },
+      {
+        "model": "ore_deposits:block/oil_seep_4",
+        "y": 270
+      }
+    ]
+  }
+}

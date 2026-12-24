@@ -12,7 +12,7 @@ for jar in args.jars:shutil.copyfile(jar,out/'mods'/jar.name);hashes[jar.name]=h
 (out/'inputs.json').write_text(json.dumps(hashes,indent=2));(out/'eula.txt').write_text('eula=true\n')
 with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
 (out/'server.properties').write_text(f'server-ip=127.0.0.1\nserver-port={port}\nlevel-seed=831274\nonline-mode=false\nview-distance=3\nsimulation-distance=3\nmax-tick-time=180000\n')
-pack=out/'world/datapacks/gallery';tags=pack/'data/better_ore_geology/tags/blocks';tags.mkdir(parents=True);(pack/'pack.mcmeta').write_text(json.dumps({'pack':{'pack_format':15,'description':'Controlled two-host placement test'}}));(tags/'overworld_ore_replaceables.json').write_text('{"values":["#minecraft:stone_ore_replaceables","#minecraft:deepslate_ore_replaceables"]}')
+pack=out/'world/datapacks/gallery';tags=pack/'data/ore_deposits/tags/blocks';tags.mkdir(parents=True);(pack/'pack.mcmeta').write_text(json.dumps({'pack':{'pack_format':15,'description':'Controlled two-host placement test'}}));(tags/'overworld_ore_replaceables.json').write_text('{"values":["#minecraft:stone_ore_replaceables","#minecraft:deepslate_ore_replaceables"]}')
 families=['coal_measures','ironstone','copper_bloom','tin_quartz','brassroot','highland_skarn','ghostpitch','black_shale','embercrown']
 names={'coal_measures':'coal','ironstone':'iron'}
 dimension=pack/'data/minecraft/dimension_type/overworld.json'
@@ -73,7 +73,7 @@ def boot(round):
                         name=names.get(family,family)
                         send(f'lods spawn_deposit_at_pos {name} {x} {y} {z}');wait('Deposit { name: '+name+',',30)
                     else:
-                        send(f'place feature better_ore_geology:{family} {x} {y} {z}');wait(f'Placed "better_ore_geology:{family}"',30)
+                        send(f'place feature ore_deposits:{family} {x} {y} {z}');wait(f'Placed "ore_deposits:{family}"',30)
                     locations.append({'family':family,'route':route,'center':[x,y,z],'bounds':[x-16,y-reach,z-16,x+15,y+reach,z+15]})
             (out/'locations.json').write_text(json.dumps(locations,indent=2))
         send('save-all flush');wait('Saved the game');send('stop');assert proc.wait(timeout=90)==0

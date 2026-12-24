@@ -1,0 +1,7 @@
+{
+  "aspect.power": { "sounds": ["ore_deposits:aspect/impact"] },
+  "aspect.motion": { "sounds": ["ore_deposits:aspect/mobility"] },
+  "aspect.endurance": { "sounds": ["ore_deposits:aspect/endurance"] },
+  "aspect.renewal": { "sounds": ["ore_deposits:aspect/renewal"] },
+  "aspect.control": { "sounds": ["ore_deposits:aspect/control"] }
+}

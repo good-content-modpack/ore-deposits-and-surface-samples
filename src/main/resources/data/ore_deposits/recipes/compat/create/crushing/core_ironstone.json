@@ -1,0 +1,21 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "ore_deposits:core_ironstone"
+    }
+  ],
+  "processingTime": 250,
+  "results": [
+    {
+      "item": "ore_deposits:ore_chunk_ironstone",
+      "count": 3
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "create"
+    }
+  ]
+}
