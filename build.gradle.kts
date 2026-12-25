@@ -33,7 +33,10 @@ java {
     withSourcesJar()
 }
 
-mixin { config("ore_deposits.mixins.json") }
+mixin {
+    add(sourceSets.main.get(), "ore_deposits.refmap.json")
+    config("ore_deposits.mixins.json")
+}
 
 // Native review fixture is never included in the production JAR.
 val exposureHarness by sourceSets.creating {

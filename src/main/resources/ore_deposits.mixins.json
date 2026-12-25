@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "com.goodcontent.oredeposits.mixin",
   "compatibilityLevel": "JAVA_17",
+  "refmap": "ore_deposits.refmap.json",
   "mixins": [
     "SeaTerrorRawGoldRewardMixin",
     "UnearthedRawOreDropMixin",
