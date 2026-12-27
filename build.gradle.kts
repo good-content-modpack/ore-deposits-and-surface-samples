@@ -319,7 +319,7 @@ tasks.matching { it.name == "runGameTestServer" }.configureEach {
     }
     doLast {
         val log = sampleGameTestDirectory.get().file("logs/latest.log").asFile.readText()
-        check(log.contains("All 4 required tests passed") && log.contains("4 GAME TESTS COMPLETE")) {
+        check(log.contains("All 6 required tests passed") && log.contains(" 6 GAME TESTS COMPLETE")) {
             "Missing native surface-sample and geology placement completion in ${sampleGameTestDirectory.get()}"
         }
     }
