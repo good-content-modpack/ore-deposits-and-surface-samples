@@ -1,8 +1,8 @@
 package com.goodcontent.oredeposits.salience;
 
-import com.goodcontent.oredeposits.RealisticOresMod;
 import com.goodcontent.oredeposits.diagnostics.PlaytestDiagnostics;
 import com.goodcontent.oredeposits.diagnostics.PlaytestLog;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -10,29 +10,25 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Mod.EventBusSubscriber(modid = RealisticOresMod.MOD_ID)
 public final class OreSalienceEvents {
     static final String ROOT_KEY = "RealisticOresSalienceFamiliarity";
 
     private OreSalienceEvents() {}
 
-    @SubscribeEvent
-    public static void onBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
-        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(event.getState().getBlock());
+    public static void afterRemoval(ServerPlayer player, BlockPos pos, BlockState removed) {
+        ResourceLocation blockId = ForgeRegistries.BLOCKS.getKey(removed.getBlock());
         if (blockId == null) return;
         DepositIdentity.fromBlockId(blockId).ifPresent(identity -> {
             DepositSurveyEpisodes.depositExtracted(player, identity.family());
-            cue(player, identity, event.getPos().getX() + .5, event.getPos().getY() + .5, event.getPos().getZ() + .5);
+            cue(player, identity, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5);
         });
     }
 
     private static void cue(ServerPlayer player, DepositIdentity identity, double x, double y, double z) {
+        if (player.connection == null) return;
         long now = System.currentTimeMillis();
         CompoundTag persistent = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         CompoundTag root = persistent.getCompound(ROOT_KEY);

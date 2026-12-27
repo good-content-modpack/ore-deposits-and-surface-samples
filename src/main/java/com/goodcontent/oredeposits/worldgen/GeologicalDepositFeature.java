@@ -48,7 +48,7 @@ public final class GeologicalDepositFeature extends Feature<GeologicalOreConfigu
                     && config.targets().get(1).target.test(Blocks.DEEPSLATE.defaultBlockState(),random);
             var result = HostedBodyPlacement.place(level, sampleContext, config.morphology(), family, (p, rock) -> {
                 boolean eligible=config.targets().stream().anyMatch(t -> t.target.test(rock,random));
-                if (!eligible && ordinary && !rock.isAir()) eligible=ExcavatedVariantSupport.find(family,rock.getBlock().asItem())!=null;
+                if (!eligible && ordinary && !rock.isAir()) eligible=ExcavatedVariantSupport.find(family,rock.getBlock())!=null;
                 return eligible && (config.discardChanceOnAirExposure()<=0 || random.nextFloat()>=config.discardChanceOnAirExposure()
                         || !Feature.isAdjacentToAir(level::getBlockState,p));
             });

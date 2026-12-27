@@ -5,7 +5,9 @@ import com.goodcontent.oredeposits.visual.ExposureState;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -36,13 +38,16 @@ public class GeologicalOreBlock extends Block {
     /** The native loot table decides whether the ore stays intact. Only a harvested chunk releases its host. */
     public final List<ItemStack> dropsWithHost(BlockState state, LootParams.Builder params, @Nullable Block host) {
         var drops = super.getDrops(state, params);
-        if (!isCore() && host != null && drops.size() == 1
-                && params.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player
-                && drops.get(0).is(ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath(
-                        "ore_deposits", "ore_chunk_" + family)))) {
-            return List.of(drops.get(0), new ItemStack(host));
-        }
-        return drops;
+        if (isCore() || host == null || !(params.getOptionalParameter(LootContextParams.THIS_ENTITY) instanceof Player)) return drops;
+        var chunkId = ResourceLocation.fromNamespaceAndPath("ore_deposits", "ore_chunk_" + family);
+        if (!ForgeRegistries.ITEMS.containsKey(chunkId)) return drops;
+        return releaseHost(drops, ForgeRegistries.ITEMS.getValue(chunkId), state.getBlock().asItem(), host.asItem());
+    }
+
+    static List<ItemStack> releaseHost(List<ItemStack> drops, Item chunk, Item intact, Item host) {
+        if (chunk == null || chunk == Items.AIR || host == Items.AIR) return drops;
+        return OreDropRefund.add(drops, stack -> !stack.isEmpty() && stack.is(chunk),
+                stack -> stack.is(intact) || stack.is(host), () -> new ItemStack(host));
     }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ExposureState.STYLE);

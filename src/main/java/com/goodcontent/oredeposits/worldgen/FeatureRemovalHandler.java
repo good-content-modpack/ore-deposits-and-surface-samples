@@ -50,21 +50,21 @@ public final class FeatureRemovalHandler {
         }
     }
 
-    private record DisabledFeatureRule(String biomes, Set<Decoration> steps, Set<ResourceLocation> features) {
+    private record DisabledFeatureRule(ResourceLocation biomeId, TagKey<Biome> biomeTag,
+                                       Set<Decoration> steps, Set<ResourceLocation> features) {
         private static DisabledFeatureRule fromDefinition(DisabledFeaturesDefinition definition) {
+            var selector = definition.biomeSelector();
             return new DisabledFeatureRule(
-                    definition.biomes(),
+                    selector.id(), selector.tag() ? TagKey.create(Registries.BIOME, selector.id()) : null,
                     definition.steps().stream().map(FeatureRemovalHandler::parseDecoration).collect(java.util.stream.Collectors.toUnmodifiableSet()),
                     definition.features().stream().map(FeatureRemovalHandler::parseResourceLocation).collect(java.util.stream.Collectors.toUnmodifiableSet())
             );
         }
 
         private boolean matchesBiome(Holder<Biome> biome) {
-            if (biomes.startsWith("#")) {
-                return biome.is(TagKey.create(Registries.BIOME, parseResourceLocation(biomes.substring(1))));
-            }
+            if (biomeTag != null) return biome.is(biomeTag);
             return biome.unwrapKey()
-                    .map(key -> key.location().equals(parseResourceLocation(biomes)))
+                    .map(key -> key.location().equals(biomeId))
                     .orElse(false);
         }
 

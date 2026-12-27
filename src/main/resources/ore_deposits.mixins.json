@@ -10,7 +10,8 @@
     "ExcavatedExposureBlockMixin",
     "HyleMarginMixin",
     "AdlodsBodyMixin",
-    "OreReplacementExposureMixin"
+    "OreReplacementExposureMixin",
+    "OreRemovalSalienceMixin"
   ],
   "client": [
     "ExcavatedExposureModelMixin",

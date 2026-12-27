@@ -82,7 +82,8 @@ public final class ModFluids {
         references.source = FLUIDS.register(name, () -> new ForgeFlowingFluid.Source(properties));
         references.flowing = FLUIDS.register("flowing_" + name, () -> new ForgeFlowingFluid.Flowing(properties));
         references.block = ModBlocks.BLOCKS.register(name, () -> new LiquidBlock(
-                () -> references.source.get(), BlockBehaviour.Properties.of().noCollission().strength(100.0F).noLootTable()));
+                () -> references.source.get(), BlockBehaviour.Properties.of().replaceable().liquid()
+                        .noCollission().strength(100.0F).noLootTable()));
         references.bucket = ModItems.ITEMS.register(name + "_bucket", () -> new BucketItem(
                 () -> references.source.get(), new Item.Properties().craftRemainder(net.minecraft.world.item.Items.BUCKET).stacksTo(1)));
         return new MoltenForm(references.source, references.flowing, references.block, references.bucket);

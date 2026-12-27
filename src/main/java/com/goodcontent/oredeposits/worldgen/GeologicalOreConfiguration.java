@@ -1,7 +1,6 @@
 package com.goodcontent.oredeposits.worldgen;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -14,17 +13,11 @@ public record GeologicalOreConfiguration(
         DepositClass depositClass,
         float discardChanceOnAirExposure) implements FeatureConfiguration {
 
-    public static final Codec<GeologicalOreConfiguration> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            OreConfiguration.TargetBlockState.CODEC.listOf().fieldOf("targets").forGetter(GeologicalOreConfiguration::targets),
-            DepositMorphology.CODEC.fieldOf("morphology").forGetter(GeologicalOreConfiguration::morphology),
-            Codec.intRange(4, 128).fieldOf("block_budget").forGetter(GeologicalOreConfiguration::blockBudget),
-            Codec.intRange(0, 124).optionalFieldOf("budget_spread", 0)
-                    .forGetter(GeologicalOreConfiguration::budgetSpread),
-            DepositClass.CODEC.optionalFieldOf("deposit_class", DepositClass.HOME)
-                    .forGetter(GeologicalOreConfiguration::depositClass),
-            Codec.floatRange(0.0F, 1.0F).optionalFieldOf("discard_chance_on_air_exposure", 0.0F)
-                    .forGetter(GeologicalOreConfiguration::discardChanceOnAirExposure)
-    ).apply(instance, GeologicalOreConfiguration::new));
+    public static final Codec<GeologicalOreConfiguration> CODEC = GeologicalOreInput.codec(OreConfiguration.TargetBlockState.CODEC)
+            .xmap(input -> new GeologicalOreConfiguration(input.targets(), input.morphology(), input.budget(), input.spread(),
+                            input.depositClass(), input.discardChance()),
+                    config -> new GeologicalOreInput<>(config.targets(), config.morphology(), config.blockBudget(), config.budgetSpread(),
+                            config.depositClass(), config.discardChanceOnAirExposure()));
 
     public GeologicalOreConfiguration {
         targets = List.copyOf(targets);

@@ -10,6 +10,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -62,8 +64,8 @@ public final class SurfaceSampleBlock extends Block implements SimpleWaterlogged
             return InteractionResult.SUCCESS;
         }
 
-        Item collectedItem = ForgeRegistries.ITEMS.getValue(collectedItemId);
-        if (collectedItem == null) {
+        Item collectedItem = ForgeRegistries.ITEMS.containsKey(collectedItemId) ? ForgeRegistries.ITEMS.getValue(collectedItemId) : null;
+        if (collectedItem == null || collectedItem == Items.AIR) {
             return InteractionResult.PASS;
         }
 
@@ -81,6 +83,12 @@ public final class SurfaceSampleBlock extends Block implements SimpleWaterlogged
             DepositSurveyEpisodes.sampleRead(serverPlayer, depositFamily);
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
+        return defaultBlockState().setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
     }
 
     @Override

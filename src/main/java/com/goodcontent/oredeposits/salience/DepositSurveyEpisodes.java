@@ -6,6 +6,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 
+import java.util.UUID;
+import java.util.function.Consumer;
+
 /** Owns the persisted identity of each sampled deposit-family survey. */
 public final class DepositSurveyEpisodes {
     private static final String ROOT = "RealisticOresThreadEpisodes";
@@ -13,25 +16,35 @@ public final class DepositSurveyEpisodes {
     private DepositSurveyEpisodes() {}
 
     public static void sampleRead(ServerPlayer player, String family) {
-        String episodeId = player.getUUID() + ":deposit:" + family + ":" + player.server.getTickCount();
-        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
-        CompoundTag episodes = persisted.getCompound(ROOT);
-        if (!shouldStart(episodes.getString(family))) return;
-        episodes.putString(family, episodeId);
-        persisted.put(ROOT, episodes);
-        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
-        post(player, DepositSurveyEvent.Kind.SAMPLE_READ, family, episodeId);
+        start(player.getPersistentData(), player.getUUID(), family,
+                id -> post(player, DepositSurveyEvent.Kind.SAMPLE_READ, family, id));
     }
 
     public static void depositExtracted(ServerPlayer player, String family) {
-        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        complete(player.getPersistentData(), family,
+                id -> post(player, DepositSurveyEvent.Kind.DEPOSIT_EXTRACTED, family, id));
+    }
+
+    static void start(CompoundTag playerData, UUID playerId, String family, Consumer<String> publish) {
+        CompoundTag persisted = playerData.getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag episodes = persisted.getCompound(ROOT);
+        if (!shouldStart(episodes.getString(family))) return;
+        String id = playerId + ":deposit:" + family + ":" + UUID.randomUUID();
+        episodes.putString(family, id);
+        persisted.put(ROOT, episodes);
+        playerData.put(Player.PERSISTED_NBT_TAG, persisted);
+        publish.accept(id);
+    }
+
+    static void complete(CompoundTag playerData, String family, Consumer<String> publish) {
+        CompoundTag persisted = playerData.getCompound(Player.PERSISTED_NBT_TAG);
         CompoundTag episodes = persisted.getCompound(ROOT);
         String episodeId = episodes.getString(family);
         if (!validEpisodeId(episodeId)) return;
-        post(player, DepositSurveyEvent.Kind.DEPOSIT_EXTRACTED, family, episodeId);
         episodes.remove(family);
         persisted.put(ROOT, episodes);
-        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        playerData.put(Player.PERSISTED_NBT_TAG, persisted);
+        publish.accept(episodeId);
     }
 
     private static void post(ServerPlayer player, DepositSurveyEvent.Kind kind, String family, String episodeId) {

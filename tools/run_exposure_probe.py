@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,18 +30,21 @@ def load(path):
 
 def stop(process, graceful=False):
     if process is None:
-        return
+        return False
+    clean_save_exit = False
+    requested_stop = False
     if process.poll() is None:
         if graceful:
             try:
                 process.stdin.write('stop\n')
                 process.stdin.flush()
+                requested_stop = True
             except (OSError, BrokenPipeError):
                 pass
         else:
             os.killpg(process.pid, signal.SIGTERM)
         try:
-            process.wait(timeout=90)
+            clean_save_exit = process.wait(timeout=90) == 0 and requested_stop
         except subprocess.TimeoutExpired:
             os.killpg(process.pid, signal.SIGTERM)
             try:
@@ -53,14 +57,14 @@ def stop(process, graceful=False):
     try:
         os.killpg(process.pid, 0)
     except ProcessLookupError:
-        return
+        return clean_save_exit
     os.killpg(process.pid, signal.SIGTERM)
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
         try:
             os.killpg(process.pid, 0)
         except ProcessLookupError:
-            return
+            return False
         time.sleep(.2)
     os.killpg(process.pid, signal.SIGKILL)
     raise RuntimeError('native launch process group did not finish cleanly')
@@ -92,8 +96,9 @@ def launch_metadata(side, round_index, cwd, provider_mods=None):
     properties = cwd / 'server.properties'
     server = dict(line.split('=', 1) for line in properties.read_text().splitlines()
                   if '=' in line and not line.startswith('#')) if side == 'server' else {}
-    if side == 'server' and (server.get('server-ip') != '127.0.0.1' or server.get('online-mode') != 'false'):
-        raise RuntimeError('Native fixture must remain offline and loopback-only')
+    if side == 'server' and (server.get('server-ip') != '127.0.0.1' or server.get('online-mode') != 'false'
+                             or server.get('level-name') != 'world'):
+        raise RuntimeError('Native fixture must remain offline and loopback-only with level-name=world')
     if any((cwd / 'mods').glob('*.jar')):
         raise RuntimeError('Undeclared fixture mods are not allowed')
     providers = provider_mods if provider_mods is not None else [
@@ -111,6 +116,31 @@ def launch_metadata(side, round_index, cwd, provider_mods=None):
             'asset_proof': {'minecraft_sounds_sha1': sound_sha1, 'shader_sha256': actual_shaders}}
 
 
+def reserve_run(run):
+    if run.resolve() != run.absolute():
+        raise RuntimeError(f'Exposure fixture path cannot traverse symlinks: {run}')
+    # The probe never provisions or replaces files in a previously used run tree.
+    run.mkdir(parents=True, exist_ok=False)
+
+
+def wall_launch_properties(cwd, round_index):
+    world = (cwd / 'world').absolute()
+    if world.resolve() != world:
+        raise RuntimeError(f'Exposure fixture world cannot traverse symlinks: {world}')
+    marker = world / 'exposure-probe-wall.json'
+    permit = cwd / 'exposure-probe-provision.json'
+    if round_index == 0:
+        if {p.name for p in world.iterdir()} != {'datapacks'}:
+            raise RuntimeError(f'Initial exposure launch requires a fresh world containing only fixture datapacks: {world}')
+        token = uuid.uuid4().hex
+        with permit.open('x') as stream:
+            json.dump({'world': str(world), 'token': token}, stream)
+        return ['-Dore_deposits.exposureProbe.wall=provision', f'-Dore_deposits.exposureProbe.token={token}']
+    if round_index != 1 or marker.is_symlink() or not marker.is_file() or os.path.lexists(permit):
+        raise RuntimeError('Restart requires a persisted exposure wall and no outstanding provision permit')
+    return ['-Dore_deposits.exposureProbe.wall=restart']
+
+
 def start(side, round_index):
     launch = load(ROOT / f'build/exposure-launch/{side}.json')
     cwd = RUN / side
@@ -118,6 +148,8 @@ def start(side, round_index):
     environment = dict(os.environ, **launch['environment'])
     command = launch['command'][:]
     command.insert(1, f'-Dore_deposits.exposureProbe.family={FAMILY}')
+    if side == 'server':
+        command[1:1] = wall_launch_properties(cwd, round_index)
     (cwd / 'exposure-probe/client.json').unlink(missing_ok=True)
     (cwd / 'exposure-probe/server.json').unlink(missing_ok=True)
     if side == 'client':
@@ -150,13 +182,14 @@ def wait_server(process, log):
 
 
 def main():
+    reserve_run(RUN)
     for side in ('server', 'client'):
         (RUN / side).mkdir(parents=True, exist_ok=True)
     (RUN / 'server/eula.txt').write_text('eula=true\n')
     shutil.copytree(ROOT / 'tools/fixtures/gravel_tools', RUN / 'server/world/datapacks/gravel_tools', dirs_exist_ok=True)
     properties = RUN / 'server/server.properties'
     if not properties.exists():
-        properties.write_text('online-mode=false\nserver-ip=127.0.0.1\nserver-port=25585\nview-distance=4\n'
+        properties.write_text('online-mode=false\nserver-ip=127.0.0.1\nserver-port=25585\nlevel-name=world\nview-distance=4\n'
                               'simulation-distance=4\nlevel-seed=831274\nlevel-type=minecraft:flat\n'
                               'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},'
                               '{"block":"minecraft:stone","height":3}],"biome":"minecraft:plains"}\n'
@@ -199,7 +232,9 @@ def main():
             errors = []
             for process, graceful in ((client, False), (server, True)):
                 try:
-                    stop(process, graceful)
+                    clean = stop(process, graceful)
+                    if graceful and process is not None and not clean:
+                        raise RuntimeError('server did not acknowledge a clean shutdown; refusing restart')
                 except Exception as error:
                     errors.append(str(error))
             if errors:

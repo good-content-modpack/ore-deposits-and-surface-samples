@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,6 +40,19 @@ public final class SurfaceSampleGameTests {
     public static final class Recorder {
         final ArrayList<DepositSurveyEvent> events = new ArrayList<>();
         @SubscribeEvent public void survey(DepositSurveyEvent event) { events.add(event); }
+    }
+
+    public static final class Veto {
+        private final ServerPlayer player;
+        private final BlockPos pos;
+        boolean deny = true;
+
+        Veto(ServerPlayer player, BlockPos pos) { this.player = player; this.pos = pos; }
+
+        @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+        public void breakBlock(net.minecraftforge.event.level.BlockEvent.BreakEvent event) {
+            if (deny && event.getPlayer() == player && event.getPos().equals(pos)) event.setCanceled(true);
+        }
     }
 
     @GameTest(templateNamespace = "ore_deposits", template = "sample", timeoutTicks = 40)
@@ -93,6 +107,73 @@ public final class SurfaceSampleGameTests {
     }
 
     @GameTest(templateNamespace = "ore_deposits", template = "sample", timeoutTicks = 40)
+    public static void ordinaryPlacementClosesMoltenCells(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var original = level.getBlockState(pos);
+        var player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "liquid-placer"));
+        player.setPos(pos.getX() + 3, pos.getY(), pos.getZ());
+        try {
+            for (var molten : List.of(com.goodcontent.oredeposits.registry.ModFluids.TITANIUM,
+                    com.goodcontent.oredeposits.registry.ModFluids.THORIUM, com.goodcontent.oredeposits.registry.ModFluids.MOLYBDENUM)) {
+                for (var fluid : List.of(molten.source().get().getSource(false), molten.flowing().get().getFlowing(4, false))) {
+                    level.setBlockAndUpdate(pos, fluid.createLegacyBlock());
+                    helper.assertTrue(level.getFluidState(pos).isSource() == fluid.isSource(), "test must start with its authored fluid shape");
+                    var stack = new ItemStack(Blocks.COBBLESTONE);
+                    var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+                    var context = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, hit);
+                    helper.assertTrue(((net.minecraft.world.item.BlockItem) stack.getItem()).place(context).consumesAction()
+                                    && level.getBlockState(pos).is(Blocks.COBBLESTONE),
+                            "ordinary placement must replace molten source and flowing cells");
+                }
+            }
+            helper.succeed();
+        } finally {
+            level.setBlockAndUpdate(pos, original);
+        }
+    }
+
+    @GameTest(templateNamespace = "ore_deposits", template = "sample", timeoutTicks = 40)
+    public static void extractionWaitsForNativeRemoval(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var original = level.getBlockState(pos);
+        var player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "sample-miner"));
+        player.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+        var packets = new ArrayList<net.minecraft.network.protocol.Packet<?>>();
+        var local = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(), local, player) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) { packets.add(packet); }
+        };
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        var recorder = new Recorder();
+        var veto = new Veto(player, pos);
+        MinecraftForge.EVENT_BUS.register(recorder);
+        MinecraftForge.EVENT_BUS.register(veto);
+        try {
+            var ore = ModBlocks.getBlock("copper_bloom", "stone").get();
+            level.setBlockAndUpdate(pos, ore.defaultBlockState());
+            com.goodcontent.oredeposits.salience.DepositSurveyEpisodes.sampleRead(player, "copper_bloom");
+            helper.assertTrue(recorder.events.size() == 1, "sample should establish one live survey");
+            String survey = recorder.events.get(0).episodeId();
+            helper.assertTrue(!player.gameMode.destroyBlock(pos) && level.getBlockState(pos).is(ore), "native veto must preserve ore");
+            helper.assertTrue(recorder.events.size() == 1 && packets.stream().noneMatch(net.minecraft.network.protocol.game.ClientboundSoundPacket.class::isInstance),
+                    "canceled break must not complete survey or consume the cue");
+            veto.deny = false;
+            helper.assertTrue(player.gameMode.destroyBlock(pos) && !level.getBlockState(pos).is(ore), "allowed retry must remove ore");
+            helper.assertTrue(recorder.events.size() == 2 && recorder.events.get(1).kind() == DepositSurveyEvent.Kind.DEPOSIT_EXTRACTED
+                    && survey.equals(recorder.events.get(1).episodeId()), "native removal must complete the original survey once");
+            helper.assertTrue(packets.stream().filter(net.minecraft.network.protocol.game.ClientboundSoundPacket.class::isInstance).count() == 1,
+                    "native removal must dispatch exactly one private cue");
+            helper.succeed();
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(veto);
+            MinecraftForge.EVENT_BUS.unregister(recorder);
+            level.setBlockAndUpdate(pos, original);
+        }
+    }
+
+    @GameTest(templateNamespace = "ore_deposits", template = "sample", timeoutTicks = 40)
     public static void collectionHonorsPermissionAndDoesNotLoadChunks(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "sample-reader"));
@@ -101,9 +182,12 @@ public final class SurfaceSampleGameTests {
         var recorder = new Recorder();
         MinecraftForge.EVENT_BUS.register(recorder);
         try {
-            // Exercise each registered family, not just the first definition. The resource
-            // contract separately asserts that the definition set contains exactly nine families.
-            helper.assertTrue(ModBlocks.oreDefinitions().size() == 9, "native sample fixture expects nine registered families");
+            // Exercise the actual filtered runtime family set. Ironstone remains excluded.
+            var expectedFamilies = java.util.Set.of("brassroot", "copper_bloom", "tin_quartz", "coal_measures",
+                    "highland_skarn", "ghostpitch", "embercrown", "black_shale");
+            var registered = ModBlocks.oreDefinitions().stream().map(definition -> definition.id())
+                    .collect(java.util.stream.Collectors.toSet());
+            helper.assertTrue(registered.equals(expectedFamilies), "native sample families differ: " + registered);
             for (var definition : ModBlocks.oreDefinitions()) {
                 var sample = ModBlocks.surfaceSampleEntries().stream()
                         .filter(e -> e.getKey().equals(definition.surfaceSampleBlockId()))
@@ -111,9 +195,19 @@ public final class SurfaceSampleGameTests {
                 var expectedItem = ForgeRegistries.ITEMS.getValue(
                         new ResourceLocation("ore_deposits", definition.smallOreChunkItemId()));
                 for (boolean wet : new boolean[]{false, true}) {
-                    var state = sample.defaultBlockState().setValue(SurfaceSampleBlock.WATERLOGGED, wet);
                     level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
-                    level.setBlockAndUpdate(pos, state);
+                    level.setBlockAndUpdate(pos, (wet ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+                    var stack = new ItemStack(sample);
+                    var item = (net.minecraft.world.item.BlockItem) stack.getItem();
+                    player.getAbilities().mayBuild = true;
+                    player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                    var placementHit = new BlockHitResult(Vec3.atCenterOf(pos.below()).add(0, 0.5, 0), Direction.UP, pos.below(), false);
+                    var context = new net.minecraft.world.item.context.BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, placementHit);
+                    helper.assertTrue(item.place(context).consumesAction(), "native sample placement failed");
+                    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                    var state = level.getBlockState(pos);
+                    helper.assertTrue(state.is(sample) && state.getValue(SurfaceSampleBlock.WATERLOGGED) == wet,
+                            "native placement must preserve water source only when placed wet");
                     var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
                     player.getAbilities().mayBuild = false;
                     helper.assertTrue(sample.use(state, level, pos, player, InteractionHand.MAIN_HAND, hit) == InteractionResult.PASS,

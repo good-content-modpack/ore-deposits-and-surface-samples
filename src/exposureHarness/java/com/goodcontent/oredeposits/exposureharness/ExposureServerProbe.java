@@ -12,12 +12,14 @@ import com.mojang.logging.LogUtils;
 import dev.lukebemish.excavatedvariants.impl.ModifiedOreBlock;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -42,8 +44,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -63,6 +67,7 @@ public final class ExposureServerProbe {
     private final List<Block> miningBlocks = new ArrayList<>();
     private final List<Panel> panels = new ArrayList<>();
     private final Set<java.util.UUID> joined = new HashSet<>();
+    private final Map<java.util.UUID, PendingLogin> pendingLogins = new LinkedHashMap<>();
     private MinecraftServer server;
     private String sceneFamily;
     private boolean prepared;
@@ -225,19 +230,33 @@ public final class ExposureServerProbe {
     }
 
     private void prepareWall(ServerLevel level) throws IOException {
-        Path marker = server.getWorldPath(LevelResource.ROOT).resolve("exposure-probe-wall.json");
+        Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        require(world.equals(world.toRealPath()), "Exposure fixture world cannot be a symlinked path");
+        Path marker = world.resolve("exposure-probe-wall.json");
+        Path permit = Path.of("exposure-probe-provision.json");
+        String mode = System.getProperty("ore_deposits.exposureProbe.wall", "");
+        boolean restart = mode.equals("restart");
+        require(restart || mode.equals("provision"), "Exposure wall requires explicit provisioning or restart from the fixture coordinator");
         JsonObject expected = wallManifest();
-        boolean restart = Files.exists(marker);
         report.addProperty("restart", restart);
-        report.addProperty("wall_marker", marker.toAbsolutePath().toString());
+        report.addProperty("wall_marker", marker.toString());
         if (restart) {
+            require(Files.isRegularFile(marker, LinkOption.NOFOLLOW_LINKS) && !Files.exists(permit, LinkOption.NOFOLLOW_LINKS),
+                    "Restart requires a persisted exposure wall and no provision permit");
             JsonObject persisted = JsonParser.parseString(Files.readString(marker)).getAsJsonObject();
             require(expected.equals(persisted), "Persisted wall manifest differs from recomputed expected schema/states");
             verifyWall(level);
             report.addProperty("restart_states_verified_before_writes", 288);
             LOGGER.info("EXPOSURE_PROBE_RESTART_PASS all288native persisted block states match before any writes");
         } else {
-            // This mod is only launched against the coordinator's fresh disposable fixture.
+            require(!Files.exists(marker, LinkOption.NOFOLLOW_LINKS), "Provisioning cannot overwrite an existing exposure wall");
+            require(Files.isRegularFile(permit, LinkOption.NOFOLLOW_LINKS), "Missing one-use exposure wall provision permit");
+            JsonObject authorization = JsonParser.parseString(Files.readString(permit)).getAsJsonObject();
+            String token = System.getProperty("ore_deposits.exposureProbe.token", "");
+            require(token.matches("[0-9a-f]{32}") && token.equals(authorization.get("token").getAsString())
+                            && world.toString().equals(authorization.get("world").getAsString()),
+                    "Exposure wall permit belongs to a different fixture world or launch");
+            Files.delete(permit);
             for (BlockPos pos : BlockPos.betweenClosed(-4, 100, -5, 44, 112, 36)) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
             }
@@ -307,13 +326,37 @@ public final class ExposureServerProbe {
         }
     }
 
+    private static final class PendingLogin {
+        final ServerPlayer player;
+        final int afterTick;
+        boolean lateListenerObserved;
+        PendingLogin(ServerPlayer player, int afterTick) { this.player = player; this.afterTick = afterTick; }
+    }
+
     @SubscribeEvent
     public void joined(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!prepared || failed || !(event.getEntity() instanceof ServerPlayer player)
-                || !joined.add(player.getUUID())) return;
-        // The login event runs on the server thread; enqueue after native join completes.
-        server.execute(() -> {
+        if (!prepared || failed || !(event.getEntity() instanceof ServerPlayer player) || joined.contains(player.getUUID())) return;
+        // execute(...) may run inline on this thread; use a genuinely later server END tick instead.
+        pendingLogins.put(player.getUUID(), new PendingLogin(player, server.getTickCount() + 1));
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void lateLoginWitness(PlayerEvent.PlayerLoggedInEvent event) {
+        var pending = pendingLogins.get(event.getEntity().getUUID());
+        if (pending != null && pending.player == event.getEntity()) pending.lateListenerObserved = true;
+    }
+
+    @SubscribeEvent
+    public void tick(TickEvent.ServerTickEvent event) {
+        if (!prepared || failed || event.phase != TickEvent.Phase.END || event.getServer() != server) return;
+        for (var pending : List.copyOf(pendingLogins.values())) {
+            if (server.getTickCount() < pending.afterTick) continue;
+            var player = pending.player;
+            pendingLogins.remove(player.getUUID());
+            if (server.getPlayerList().getPlayer(player.getUUID()) != player || player.hasDisconnected()) continue;
+            if (!joined.add(player.getUUID())) continue;
             try {
+                require(pending.lateListenerObserved, "Probe executed before the late native login listener");
                 miningAssertions(player);
                 player.setGameMode(GameType.SPECTATOR);
                 player.teleportTo(server.overworld(), 19.5, 102, 33, 180, 0);
@@ -328,8 +371,9 @@ public final class ExposureServerProbe {
                 LOGGER.info("EXPOSURE_PROBE_CAPTURE_READY native mining, conversion, placement and persistence checks passed");
             } catch (Throwable error) {
                 fail(error);
+                return;
             }
-        });
+        }
     }
 
     private void miningAssertions(ServerPlayer player) {

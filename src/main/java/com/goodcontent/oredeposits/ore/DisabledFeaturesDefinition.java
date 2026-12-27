@@ -2,6 +2,7 @@ package com.goodcontent.oredeposits.ore;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 
 public final class DisabledFeaturesDefinition {
     @SerializedName(value = "biomes", alternate = "biome_filter")
@@ -28,14 +29,27 @@ public final class DisabledFeaturesDefinition {
     }
 
     public void validate() {
-        require(biomes, "biomes");
+        biomeSelector();
         if (steps == null || steps.isEmpty()) {
             throw new IllegalArgumentException("steps must contain at least one generation step");
         }
         if (features == null || features.isEmpty()) {
             throw new IllegalArgumentException("features must contain at least one placed feature id");
         }
+        for (int i = 0; i < steps.size(); i++) require(steps.get(i), "steps[" + i + "]");
+        for (int i = 0; i < features.size(); i++) require(features.get(i), "features[" + i + "]");
     }
+
+    public BiomeSelector biomeSelector() {
+        require(biomes, "biomes");
+        boolean tag = biomes.startsWith("#");
+        ResourceLocation location = ResourceLocation.tryParse(tag ? biomes.substring(1) : biomes);
+        if (location == null || location.getPath().isEmpty())
+            throw new IllegalArgumentException("Invalid biomes selector: " + biomes);
+        return new BiomeSelector(location, tag);
+    }
+
+    public record BiomeSelector(ResourceLocation id, boolean tag) {}
 
     private static void require(String value, String field) {
         if (value == null || value.isBlank()) {

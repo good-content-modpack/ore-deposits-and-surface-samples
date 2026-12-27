@@ -81,7 +81,7 @@ public final class HostedBodyPlacement {
             if (rock.is(Blocks.STONE) || rock.is(Blocks.DEEPSLATE)) {
                 hosted=ModBlocks.getBlock(family,rock.is(Blocks.STONE)?"stone":"deepslate").get().withPropertiesOf(rock);
             } else {
-                var v=ExcavatedVariantSupport.find(family,rock.getBlock().asItem());
+                var v=ExcavatedVariantSupport.find(family,rock.getBlock());
                 if (v != null && rock.is(v.substrate())) {
                     hosted = v.hostedOre().withPropertiesOf(rock);
                 } else if (bounds == DepositPlacementBounds.EMBERCROWN && rock.is(EMBERCROWN_SEDIMENTS)) {

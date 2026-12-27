@@ -82,6 +82,37 @@ final class DisabledFeaturesDefinitionTest {
     }
 
     @Test
+    void validationIdentifiesInvalidElementsBeforeCompilingRules() {
+        for (String field : new String[] { "steps", "features" }) {
+            for (String invalid : new String[] { "null", "\" \"" }) {
+                var json = com.google.gson.JsonParser.parseString("""
+                        {"steps":["underground_ores"],"features":["minecraft:ore_diamond"]}
+                        """).getAsJsonObject();
+                json.getAsJsonArray(field).add(com.google.gson.JsonParser.parseString(invalid));
+                var definition = GSON.fromJson(json, DisabledFeaturesDefinition.class);
+                var error = assertThrows(IllegalArgumentException.class, definition::validate);
+                assertTrue(error.getMessage().contains(field + "[1]"));
+            }
+        }
+    }
+
+    @Test
+    void compilesOptionalBiomeSelectorAndRejectsBareOrMalformedTags() {
+        for (String value : new String[] { "#", "##minecraft:is_overworld", "#minecraft:", "minecraft:", "#Optional:bad" }) {
+            var json = new com.google.gson.JsonObject();
+            json.addProperty("biomes", value);
+            var definition = GSON.fromJson(json, DisabledFeaturesDefinition.class);
+            assertTrue(assertThrows(IllegalArgumentException.class, definition::validate).getMessage().contains("biomes"));
+        }
+        var tag = GSON.fromJson("""
+                {"biomes":"#optional_mod:deep_caves","features":["minecraft:ore_diamond"]}
+                """, DisabledFeaturesDefinition.class);
+        tag.validate();
+        assertTrue(tag.biomeSelector().tag());
+        assertEquals("optional_mod:deep_caves", tag.biomeSelector().id().toString());
+    }
+
+    @Test
     void validationRejectsMissingGenerationSteps() {
         DisabledFeaturesDefinition definition = GSON.fromJson("""
                 {

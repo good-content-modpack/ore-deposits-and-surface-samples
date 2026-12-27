@@ -43,8 +43,7 @@ public final class GeologyEmiPlugin implements EmiPlugin {
     private static void registerHostedOres(EmiRegistry registry) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
-        // Index-only removal: unlike disabling ingredients this preserves R/U lookup and recipes.
-        registry.removeEmiStacks(stack -> stack.getId().getNamespace().equals("excavated_variants"));
+        var displayed = new java.util.HashSet<ResourceLocation>();
         // EV constructs these displays directly from its ore list, not the conversion recipe's map.
         for (var definition : ModBlocks.oreDefinitions()) {
             registry.removeRecipes(new ResourceLocation("excavated_variants", definition.id() + "_conversion"));
@@ -61,9 +60,12 @@ public final class GeologyEmiPlugin implements EmiPlugin {
             if (separation instanceof CraftingRecipe split && split.matches(grid, level)) {
                 var output = split.assemble(grid, level.registryAccess());
                 var returned = split.getRemainingItems(grid).get(0);
-                if (!output.isEmpty()) registry.addRecipe(new HostedRecipe(
-                        List.of(EmiStack.of(grid.getItem(0)).setRemainder(EmiStack.of(returned))), EmiStack.of(output),
-                        id("/emi/separation/" + suffix), split, EmiStack.of(returned)));
+                if (!output.isEmpty()) {
+                    registry.addRecipe(new HostedRecipe(
+                            List.of(EmiStack.of(grid.getItem(0)).setRemainder(EmiStack.of(returned))), EmiStack.of(output),
+                            id("/emi/separation/" + suffix), split, EmiStack.of(returned)));
+                    displayed.add(itemId);
+                }
             }
             // Each route is independently controlled by the loaded datapack recipes.
             var chunkItem = ForgeRegistries.ITEMS.getValue(id("ore_chunk_" + variant.family()));
@@ -75,11 +77,16 @@ public final class GeologyEmiPlugin implements EmiPlugin {
             grid.setItem(1, rock.copy());
             if (reassembly instanceof CraftingRecipe join && join.matches(grid, level)) {
                 var output = join.assemble(grid, level.registryAccess());
-                if (!output.isEmpty()) registry.addRecipe(new HostedRecipe(
-                        List.of(EmiStack.of(chunk), EmiStack.of(rock)), EmiStack.of(output),
-                        id("/emi/reassembly/" + suffix), join, EmiStack.EMPTY));
+                if (!output.isEmpty()) {
+                    registry.addRecipe(new HostedRecipe(
+                            List.of(EmiStack.of(chunk), EmiStack.of(rock)), EmiStack.of(output),
+                            id("/emi/reassembly/" + suffix), join, EmiStack.EMPTY));
+                    displayed.add(itemId);
+                }
             }
         }
+        // Index-only removal preserves R/U recipes. Foreign/unmapped items keep their index entries.
+        registry.removeEmiStacks(stack -> displayed.contains(stack.getId()));
     }
 
     private static ResourceLocation id(String path) { return new ResourceLocation("ore_deposits", path); }

@@ -52,7 +52,7 @@ public final class HostedFaceProbe {
                     var id = ForgeRegistries.BLOCKS.getKey(host);
                     if (!id.toString().equals("minecraft:grass_block") && !(id.getNamespace().equals("unearthed")
                             && id.getPath().endsWith("_regolith"))) continue;
-                    var variant = com.goodcontent.oredeposits.compat.ExcavatedVariantSupport.find(def.id(), host.asItem());
+                    var variant = com.goodcontent.oredeposits.compat.ExcavatedVariantSupport.find(def.id(), host);
                     if (variant == null || variant.substrate() != host) throw new AssertionError("Missing " + id + "/" + def.id());
                     var margin = variant.hostedOre().defaultBlockState();
                     checkItem(mc, margin);

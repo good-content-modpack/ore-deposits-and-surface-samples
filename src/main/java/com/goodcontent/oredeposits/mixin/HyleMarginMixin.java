@@ -43,7 +43,7 @@ public abstract class HyleMarginMixin {
         if (terrain.is(Blocks.STONE) || terrain.is(Blocks.DEEPSLATE)) {
             margin = ModBlocks.getBlock(family, terrain.is(Blocks.STONE) ? "stone" : "deepslate").get();
         } else {
-            var variant = ExcavatedVariantSupport.find(family, terrain.getBlock().asItem());
+            var variant = ExcavatedVariantSupport.find(family, terrain.getBlock());
             if (variant == null || !terrain.is(variant.substrate())) return;
             margin = variant.hostedOre();
         }

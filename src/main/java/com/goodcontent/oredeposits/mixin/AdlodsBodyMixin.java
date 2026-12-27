@@ -27,7 +27,7 @@ public abstract class AdlodsBodyMixin {
         Deposit deposit=(Deposit)(Object)this;
         String family=null;
         boolean mixed = false;
-        boolean ghostpitch = false;
+        boolean restrictedFamily = false;
         for(var block:deposit.getPlacements().getOreBlocks()) {
             if (!(block instanceof GeologicalOreBlock ore)) {
                 mixed = true;
@@ -37,12 +37,15 @@ public abstract class AdlodsBodyMixin {
                 callback.setReturnValue(0);
                 return;
             }
-            ghostpitch |= ore.family().equals("ghostpitch");
+            restrictedFamily |= ore.family().equals("ghostpitch") || ore.family().equals("highland_skarn");
             mixed |= family != null && !family.equals(ore.family());
             family = ore.family();
         }
-        if (mixed && ghostpitch) callback.setReturnValue(0);
-        if (mixed) return;
+        if (mixed) {
+            // Vanilla handling cannot enforce our family-specific dimension, deposit-class and Y limits.
+            if (restrictedFamily) callback.setReturnValue(0);
+            return;
+        }
         if(family==null) return;
         var kind=switch(family){
             case "coal_measures" -> DepositMorphology.BROKEN_STRATIFORM_SEAM;

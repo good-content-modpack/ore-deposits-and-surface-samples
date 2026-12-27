@@ -54,17 +54,17 @@ public final class SalienceTooltips {
         EMBERCROWN(SalienceAspect.POWER, "embercrown", "Violent heat and heavy power.",
                 "hot to step on and yields magma.", "thorium fuel and structural metals."),
         COPPER_BLOOM(SalienceAspect.MOTION, "copper_bloom", "Responsive metal for fast mechanisms.",
-                "copper.", "sulfur, tin, and traces of gold."),
+                "copper.", "sulfur, iron, and traces of gold."),
         TIN_QUARTZ(SalienceAspect.POWER, "tin_quartz", "Toolmaking crystal rock for productive industry.",
                 "tin and quartz.", "specialized routes reveal gems and aluminum."),
         BRASSROOT(SalienceAspect.MOTION, "brassroot", "Brasswork for moving machines and transport.",
                 "zinc for brass.", "lead, cadmium, and traces of silver."),
         COAL_MEASURES(SalienceAspect.ENDURANCE, "coal_measures", "Stored fuel for long-running work.",
-                "combustible coal chunks.", "clean coal with traces of tin."),
+                "combustible coal chunks.", "clean coal with traces of iron."),
         HIGHLAND_SKARN(SalienceAspect.ENDURANCE, "highland_skarn", "High mountain ore for wear-resistant tooling and alloys.",
                 "tungsten concentrate from dry sifting.", "molybdenum concentrate from wet andesite sifting or pressure separation."),
         BLACK_SHALE(SalienceAspect.CONTROL, "black_shale", "Carbon-rich shale carrying redstone and soul minerals.",
-                "redstone from dry sifting.", "soul sand and traces of copper, sulfur, tin, and gold.");
+                "redstone from dry sifting.", "soul sand and traces of copper, sulfur, iron, and gold.");
 
         final SalienceAspect aspect;
         final String family;
