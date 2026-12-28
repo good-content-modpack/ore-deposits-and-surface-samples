@@ -2,6 +2,7 @@
 """Generate the small, auditable Realistic Ores geological worldgen resource set."""
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -34,9 +35,10 @@ def optional_biome_selector(selector: str) -> str:
     return selector
 
 
-def generate_optional_biome_boundaries() -> None:
+def generate_optional_biome_boundaries(emit=None) -> None:
+    emit = write if emit is None else emit
     for name, provider in OPTIONAL_BIOME_TAGS.items():
-        write(DATA / f"tags/worldgen/biome/{name}.json", {
+        emit(DATA / f"tags/worldgen/biome/{name}.json", {
             "replace": False,
             "values": [{"id": "#" + provider, "required": False}],
         })
@@ -50,7 +52,7 @@ def generate_optional_biome_boundaries() -> None:
         selector = optional_biome_selector(value["biomes"])
         if selector != value["biomes"]:
             value["biomes"] = selector
-            write(path, value)
+            emit(path, value)
 
 
 def write(path: Path, value: object) -> None:
@@ -67,6 +69,9 @@ def target(tag: str, state: str) -> dict:
 
 
 def height(kind: str, band: list[int]) -> dict:
+    if (not isinstance(band, list) or len(band) != 2 or any(type(edge) is not int for edge in band)
+            or band[0] > band[1]):
+        raise ValueError(f'Invalid worldgen height band: {band!r}')
     provider = {
         "type": f"minecraft:{kind}",
         "min_inclusive": {"absolute": band[0]},
@@ -83,21 +88,20 @@ def main() -> None:
     placed = DATA / "worldgen/placed_feature"
     modifiers = DATA / "forge/biome_modifier"
     legacy = DATA / "realistic_ore_generation"
-    configured.mkdir(parents=True, exist_ok=True)
-    placed.mkdir(parents=True, exist_ok=True)
-    modifiers.mkdir(parents=True, exist_ok=True)
-    # Track ownership explicitly so retired generated families can be cleaned
-    # without touching unrelated configured features or dimension resources.
-    previously_generated = set(definitions)
+    if not isinstance(definitions, dict) or not definitions:
+        raise ValueError('Worldgen manifest must contain at least one family')
+    previously_generated = list(definitions)
     if OWNERSHIP.exists():
-        previously_generated = set(json.loads(OWNERSHIP.read_text(encoding="utf-8")))
-    owned_families = previously_generated | set(definitions)
-    for family in owned_families:
-        for profile in ("home", "echo"):
-            (placed / f"{family}_{profile}.json").unlink(missing_ok=True)
-            (modifiers / f"add_{family}_{profile}.json").unlink(missing_ok=True)
-        (configured / f"{family}.json").unlink(missing_ok=True)
-    shutil.rmtree(legacy, ignore_errors=True)
+        previously_generated = json.loads(OWNERSHIP.read_text(encoding="utf-8"))
+    if not isinstance(previously_generated, list) or any(
+            not isinstance(family, str) or not re.fullmatch(r'[a-z0-9_]+', family)
+            for family in [*previously_generated, *definitions]):
+        raise ValueError('Unsafe worldgen family in manifest or output inventory')
+    owned_families = set(previously_generated) | set(definitions)
+    outputs = {}
+
+    def emit(path, value):
+        outputs[path] = value
 
     for family, definition in definitions.items():
         targets = definition.get("targets", [
@@ -105,7 +109,7 @@ def main() -> None:
             {"tag": "minecraft:deepslate_ore_replaceables", "state": f"deepslate_{family}"},
         ])
         configured_targets = [target(entry["tag"], entry["state"]) for entry in targets]
-        write(configured / f"{family}.json", {
+        emit(configured / f"{family}.json", {
             "type": "ore_deposits:geological_deposit",
             "config": {
                 "targets": configured_targets,
@@ -123,10 +127,18 @@ def main() -> None:
             placement = []
             count_key = f"{profile}_count"
             rarity_key = f"{profile}_rarity"
+            if (count_key in definition) == (rarity_key in definition):
+                raise ValueError(f'{family}/{profile} requires exactly one count or rarity')
             if count_key in definition:
-                placement.append({"type": "minecraft:count", "count": definition[count_key]})
+                count = definition[count_key]
+                if type(count) is not int or count <= 0:
+                    raise ValueError(f'Invalid count for {family}/{profile}: {count!r}')
+                placement.append({"type": "minecraft:count", "count": count})
             else:
-                placement.append({"type": "minecraft:rarity_filter", "chance": definition[rarity_key]})
+                rarity = definition[rarity_key]
+                if type(rarity) is not int or rarity <= 0:
+                    raise ValueError(f'Invalid rarity for {family}/{profile}: {rarity!r}')
+                placement.append({"type": "minecraft:rarity_filter", "chance": rarity})
             placement.extend([
                 {"type": "minecraft:in_square"},
                 height("trapezoid" if profile == "home" else "uniform", definition[profile]),
@@ -143,22 +155,38 @@ def main() -> None:
                     "deposit_class": "echo",
                     "discard_chance_on_air_exposure": 0.0,
                 }}
-            write(placed / f"{feature}.json", {"feature": configured_ref, "placement": placement})
-            write(modifiers / f"add_{feature}.json", {
+            emit(placed / f"{feature}.json", {"feature": configured_ref, "placement": placement})
+            emit(modifiers / f"add_{feature}.json", {
                 "type": "forge:add_features",
                 "biomes": definition.get("biomes", "#minecraft:is_overworld"),
                 "features": f"ore_deposits:{feature}",
                 "step": "underground_ores",
             })
-    generate_optional_biome_boundaries()
-    (DATA / "tags/worldgen/biome/embercrown_shores.json").unlink(missing_ok=True)
-    write(DATA / "tags/blocks/embercrown_sediments.json", {
+    generate_optional_biome_boundaries(emit)
+    emit(DATA / "tags/blocks/embercrown_sediments.json", {
         "replace": False,
         "values": [
             "minecraft:sand", "minecraft:red_sand", "minecraft:gravel",
             "minecraft:sandstone", "minecraft:red_sandstone",
         ],
     })
+    # No existing file is touched until the complete plan and every optional source
+    # selector have been constructed. Clean only stale, source-owned outputs.
+    for path, value in outputs.items():
+        write(path, value)
+    stale = {DATA / "tags/worldgen/biome/embercrown_shores.json"}
+    for family in owned_families:
+        stale.add(configured / f"{family}.json")
+        for profile in ("home", "echo"):
+            stale.add(placed / f"{family}_{profile}.json")
+            stale.add(modifiers / f"add_{family}_{profile}.json")
+    for path in stale - outputs.keys():
+        path.unlink(missing_ok=True)
+    try:
+        shutil.rmtree(legacy)
+    except FileNotFoundError as error:
+        if error.filename is None or Path(error.filename) != legacy:
+            raise
     write(OWNERSHIP, sorted(definitions))
 
 

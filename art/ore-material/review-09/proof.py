@@ -1,9 +1,15 @@
-from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 from functools import cache
-import json,hashlib,sys
+import io,json,hashlib,sys
 D=Path(__file__).parent
 jobs=json.loads((D/'jobs.json').read_text())['jobs']; families=list(dict.fromkeys(j['family'] for j in jobs.values()))
+final='--final' in sys.argv
+if final:
+ expected={f'{family}_{index}' for family in families for index in range(3 if f'{family}_1' in jobs else 1)}
+ missing=sorted(key for key in expected if not (D/'masters'/f'{key}.png').is_file())
+ if len(families)!=9 or len(expected)!=19 or set(jobs)!=expected or missing:
+  raise SystemExit(f'Final ore proof requires all 19 reviewed masters; missing: {missing}')
+from PIL import Image, ImageDraw, ImageFont
 W,H=2884,1280
 canvas=Image.new('RGB',(W,H),'#0d1219'); draw=ImageDraw.Draw(canvas)
 @cache
@@ -14,7 +20,7 @@ NN=Image.Resampling.NEAREST; LZ=Image.Resampling.LANCZOS
 ink='#f2f2ef'; orange='#f4c77b'; grey='#aabac9'; aqua='#87d8c6'; dark='#101620'
 label(36,54,'Pure ore cores',54,ink,'Sans-Bold');line(447,30,447,79);label(481,57,'9 mineral families     /     3 faces each     /     16 × 16 px     /     no substrate mask',29,grey)
 label(W-36,57,'BETTER ORE GEOLOGY    /    ART REVIEW',23,orange,'Mono-Bold','rm')
-records=[];digests=set();masters=set()
+records=[];digests=set();masters=set();native_outputs={}
 for k,f in enumerate(families):
  x=34+(k%3)*946;y=110+(k//3)*380
  draw.rounded_rectangle((x,y,x+923,y+361),radius=14,fill='#1b232e',outline='#313f4e',width=2)
@@ -26,7 +32,8 @@ for k,f in enumerate(families):
   col=x+offset; top=y+74; v=max(0,i-1);orig=v if independent else 0;key=f+'_'+str(orig); src=D/'masters'/(key+'.png');tile=None
   if src.exists():
    data=Image.open(src).convert('RGBA'); w,h=data.size
-   assert data.getchannel('A').getextrema()==(255,255),(key,'nonopaque'); data=data.convert('RGB'); masters.add(key)
+   if data.getchannel('A').getextrema()!=(255,255):raise ValueError(f'{key}: nonopaque master')
+   data=data.convert('RGB'); masters.add(key)
    side=min(w,h);left=(w-side)//2;up=(h-side)//2;data=data.crop((left,up,left+side,up+side))
    if i==0: tile=data.resize((104,104),LZ).resize((208,208),NN)
    else:
@@ -36,10 +43,13 @@ for k,f in enumerate(families):
      native=Image.new('RGB',(16,16));native.putdata([data.getpixel((a*side//16,b*side//16)) for b in range(16) for a in range(16)]);method='point-grid'
      if v==1:native=native.transpose(Image.Transpose.FLIP_LEFT_RIGHT);method+=' / mirror'
      if v==2:native=native.transpose(Image.Transpose.ROTATE_180);method+=' / rotate 180'
-    assert all(not (r>170 and b>170 and g<65) for r,g,b in native.get_flattened_data()),key
-    digest=hashlib.sha256(native.tobytes()).hexdigest();assert digest not in digests,key;digests.add(digest)
-    out=D/'native'/f/f'core_{v}.png'; out.parent.mkdir(exist_ok=True);native.save(out)
-    records.append(dict(file=str(out.relative_to(D)),master=src.name,crop=[left,up,side,side],method=method,sha256=hashlib.sha256(out.read_bytes()).hexdigest()))
+    if any(r>170 and b>170 and g<65 for r,g,b in native.get_flattened_data()):raise ValueError(f'{key}: chroma-key pixels in core face {v}')
+    digest=hashlib.sha256(native.tobytes()).hexdigest()
+    if digest in digests:raise ValueError(f'{key}: duplicate core face {v}')
+    digests.add(digest)
+    out=D/'native'/f/f'core_{v}.png'; encoded=io.BytesIO();native.save(encoded,format='PNG')
+    native_outputs[out]=encoded.getvalue()
+    records.append(dict(file=str(out.relative_to(D)),master=src.name,crop=[left,up,side,side],method=method,sha256=hashlib.sha256(native_outputs[out]).hexdigest()))
     tile=native.resize((208,208),NN)
     canvas.paste(native.resize((32,32),NN),(col+41,y+304))
   if tile: canvas.paste(tile,(col,top))
@@ -50,6 +60,9 @@ for k,f in enumerate(families):
   else:label(col+85,y+320,'core_'+str(v),21,grey,'Mono-Regular')
 label(35,1261,'Left: full-resolution source reduced for display.    Right: final-size textures enlarged 13×, with 2× swatches below.',22,grey)
 label(W-35,1261,f'{len(masters)} / 19 MASTERS     {len(records)} / 27 FACES',21,aqua,'Mono-Bold','rm')
+if final and (len(records)!=27 or len(masters)!=19):
+ raise SystemExit('Final ore proof requires 27 unique faces from all 19 reviewed masters')
+for out, pixels in native_outputs.items():
+ out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(pixels)
 canvas.save(D/'review.png',optimize=True);canvas.resize((1442,640),LZ).save(D/'review-small.png')
 (D/'faces.json').write_text(json.dumps(records,indent=2));print(f'{len(masters)}/19 masters; {len(records)}/27 unique opaque faces. No host mask or compositing.')
-if '--final' in sys.argv:assert len(records)==27 and len(masters)==19

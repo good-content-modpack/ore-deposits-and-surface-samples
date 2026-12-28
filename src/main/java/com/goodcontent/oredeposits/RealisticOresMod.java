@@ -4,6 +4,7 @@ import com.goodcontent.oredeposits.registry.ModBlocks;
 import com.goodcontent.oredeposits.compat.ExcavatedVariantSupport;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import com.goodcontent.oredeposits.client.ClientSetup;
+import com.goodcontent.oredeposits.client.ClientProcessingMode;
 import com.goodcontent.oredeposits.registry.ModFeatures;
 import com.goodcontent.oredeposits.registry.ModItems;
 import com.goodcontent.oredeposits.registry.ModRecipeSerializers;
@@ -48,7 +49,8 @@ public final class RealisticOresMod {
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
             ModItems.getAllOreChunkItems().forEach(event::accept);
             ModItems.getAllCrushedOreItems().forEach(event::accept);
-            ModItems.getAllProcessingItems().forEach(event::accept);
+            boolean packRecipes = DistExecutor.unsafeRunForDist(() -> ClientProcessingMode::usesPackNuggets, () -> () -> false);
+            ModItems.getAllProcessingItems(packRecipes).forEach(event::accept);
             event.accept(ModFluids.TITANIUM.bucket().get());
             event.accept(ModFluids.THORIUM.bucket().get());
             event.accept(ModFluids.MOLYBDENUM.bucket().get());

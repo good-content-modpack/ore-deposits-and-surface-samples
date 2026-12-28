@@ -3,7 +3,6 @@ package com.goodcontent.oredeposits.worldgen;
 import com.mojang.serialization.Codec;
 import com.goodcontent.oredeposits.diagnostics.PlaytestDiagnostics;
 import com.goodcontent.oredeposits.diagnostics.PlaytestLog;
-import com.goodcontent.oredeposits.block.GeologicalOreBlock;
 import com.goodcontent.oredeposits.compat.ExcavatedVariantSupport;
 import net.minecraft.world.level.block.Blocks;
 import java.util.function.Function;
@@ -14,6 +13,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
 public final class GeologicalDepositFeature extends Feature<GeologicalOreConfiguration> {
     public GeologicalDepositFeature(Codec<GeologicalOreConfiguration> codec) {
@@ -26,31 +28,26 @@ public final class GeologicalDepositFeature extends Feature<GeologicalOreConfigu
         RandomSource random = context.random();
         GeologicalOreConfiguration config = context.config();
         BlockPos origin = context.origin();
-        for (var target : config.targets()) {
-            if (target.state.getBlock() instanceof GeologicalOreBlock ore && ore.family().equals("ghostpitch")) {
-                return false;
-            }
-        }
+        String family = config.hostedFamily();
+        if ("ghostpitch".equals(family)) return false;
         int budget = new DepositBudget(config.blockBudget(), config.budgetSpread()).sample(random);
         long occurrenceSalt = random.nextLong();
         int placed = 0, candidates = 0, unavailable = 0, nativeReturnsTrue = 0;
 
-        String family = config.targets().get(0).state.getBlock() instanceof GeologicalOreBlock ore ? ore.family() : null;
         // Placement modifiers schedule discoveries; morphology must not reroll their frequency or scale.
         DepositSampleContext sampleContext = new DepositSampleContext(
                 level.getSeed(), origin, occurrenceSalt, budget, config.depositClass());
         if (family != null) {
             // General stone/deepslate occurrences admit registered alternate substrates. A single
             // dimension-specific target (e.g. holystone) must still pass its own host predicate.
-            int targetCount = config.targets().size();
-            boolean ordinary = (targetCount == 2 || (family.equals("embercrown") && targetCount == 3))
-                    && config.targets().get(0).target.test(Blocks.STONE.defaultBlockState(),random)
-                    && config.targets().get(1).target.test(Blocks.DEEPSLATE.defaultBlockState(),random);
+            boolean ordinary = HostedTargetRules.admitsAlternates(family, config.targets().stream()
+                    .map(t -> deterministicHost(t.target)).toList());
             var result = HostedBodyPlacement.place(level, sampleContext, config.morphology(), family, (p, rock) -> {
                 boolean eligible=config.targets().stream().anyMatch(t -> t.target.test(rock,random));
                 if (!eligible && ordinary && !rock.isAir()) eligible=ExcavatedVariantSupport.find(family,rock.getBlock())!=null;
                 return eligible && (config.discardChanceOnAirExposure()<=0 || random.nextFloat()>=config.discardChanceOnAirExposure()
-                        || !Feature.isAdjacentToAir(level::getBlockState,p));
+                        || !Feature.isAdjacentToAir(pos -> level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)
+                                ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState(), p));
             });
             candidates = result.candidates(); unavailable = result.unavailable(); placed = result.placements(); nativeReturnsTrue = result.changed();
         } else for (BlockPos offset : config.morphology().sample(sampleContext)) {
@@ -75,6 +72,18 @@ public final class GeologicalDepositFeature extends Feature<GeologicalOreConfigu
                     com.goodcontent.oredeposits.diagnostics.FeatureObservation.fields(candidateCount, unavailableCount, calls, returnedTrue));
         }
         return placed > 0;
+    }
+
+    private static HostedTargetRules.Host deterministicHost(RuleTest rule) {
+        // Only native predicates known not to consume RNG can grant the alternate-host
+        // fallback. Each member must match exactly one of the ordinary substrates.
+        if (rule.getClass() != BlockMatchTest.class && rule.getClass() != TagMatchTest.class)
+            return HostedTargetRules.Host.OTHER;
+        var fixed = RandomSource.create(0L);
+        boolean stone = rule.test(Blocks.STONE.defaultBlockState(), fixed);
+        boolean deepslate = rule.test(Blocks.DEEPSLATE.defaultBlockState(), fixed);
+        if (stone == deepslate) return HostedTargetRules.Host.OTHER;
+        return stone ? HostedTargetRules.Host.STONE : HostedTargetRules.Host.DEEPSLATE;
     }
 
     private static boolean canPlace(

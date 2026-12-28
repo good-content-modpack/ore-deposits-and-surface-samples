@@ -9,6 +9,7 @@ import argparse
 import colorsys
 from copy import deepcopy
 import json
+import re
 import shutil
 import struct
 import zlib
@@ -270,14 +271,56 @@ def png(
     path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 16, 16, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
-def main() -> None:
-    definitions = [json.loads(path.read_text()) for path in sorted(ORE_DIR.glob("*.json"))]
-    by_family = {definition["id"]: definition for definition in definitions}
+def load_definitions(directory):
+    by_family = {}
+    sources = {}
+    block_sources = {}
+    for path in sorted(directory.glob('*.json')):
+        definition = json.loads(path.read_text(encoding='utf-8'))
+        family = definition['id']
+        if family in sources:
+            raise ValueError(f'Duplicate family {family}: {sources[family]} and {path}')
+        sources[family] = path
+        by_family[family] = definition
+        variants = definition.get('variants')
+        if not isinstance(definition.get('display_name'), str) or not isinstance(variants, list) or not variants:
+            raise ValueError(f'Incomplete ore definition: {path}')
+        for variant in variants:
+            block = variant.get('block_id', '')
+            if (not isinstance(block, str) or not re.fullmatch(r'[a-z0-9_]+', block)
+                    or not isinstance(variant.get('host'), str) or not variant['host']
+                    or not isinstance(variant.get('copy_properties_from'), str)
+                    or not re.fullmatch(r'[a-z0-9_.-]+:[a-z0-9_./-]+', variant['copy_properties_from'])):
+                raise ValueError(f'Invalid ore host variant in {path}: {variant!r}')
+            if block in block_sources:
+                raise ValueError(f'Duplicate ore block {block}: {block_sources[block]} and {path}')
+            block_sources[block] = path
     if set(by_family) != set(FAMILIES):
         raise RuntimeError(f"family mismatch: missing={set(FAMILIES)-set(by_family)}, extra={set(by_family)-set(FAMILIES)}")
+    return by_family
 
+
+def require_generation_inputs(item_textures):
+    for family in FAMILIES:
+        for prefix in ('ore_chunk_', 'small_ore_chunk_', 'crushed_'):
+            require_curated_item_texture(item_textures, prefix + family)
+    for material in CONCENTRATE_MATERIALS:
+        require_curated_item_texture(item_textures, f'{material}_concentrate')
+    for gem in ('diamond', 'emerald', 'amethyst'):
+        require_curated_item_texture(item_textures, f'{gem}_chip')
+    for material in OWNED_MOLTEN_MATERIALS:
+        require_curated_item_texture(item_textures, f'molten_{material}_bucket')
+
+
+def main() -> None:
+    from generate_exposure_models import loot
+
+    by_family = load_definitions(ORE_DIR)
     lang_path = ASSETS / "lang/en_us.json"
-    lang = json.loads(lang_path.read_text())
+    lang = json.loads(lang_path.read_text(encoding='utf-8'))
+    if not isinstance(lang, dict):
+        raise ValueError(f'Expected a language object: {lang_path}')
+    require_generation_inputs(ASSETS / 'textures/item')
 
     # Fluid rendering is provided by IClientFluidTypeExtensions, but Minecraft
     # still resolves a blockstate and particle model for each liquid level.
@@ -296,7 +339,6 @@ def main() -> None:
             del lang[key]
 
     item_models = ASSETS / "models/item"
-    item_textures = ASSETS / "textures/item"
     for pattern in ("ore_chunk_*.json", "crushed_*.json", "rinsed_*.json", "small_ore_chunk_*.json", "*_concentrate.json", "*_grinding_ball.json", "*_chip.json"):
         for path in item_models.glob(pattern): path.unlink()
     # Curated chunk, small-chunk, crushed-feed, and concentrate sprites are reduced
@@ -358,7 +400,6 @@ def main() -> None:
                 (rinsed, "rinsed", "Rinsed")):
             texture = crushed if suffix == "rinsed" else item
             write(item_models / f"{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{texture}"}})
-            require_curated_item_texture(item_textures, texture)
             material = definition['display_name'].removesuffix(' Deposit')
             lang[f"item.{NS}.{item}"] = f"{label} {material}"
         sample = f"surface_sample_{family}"
@@ -368,7 +409,6 @@ def main() -> None:
             "parent": "minecraft:item/generated",
             "textures": {"layer0": f"{NS}:item/{small}"},
         })
-        require_curated_item_texture(item_textures, small)
         lang[f"item.{NS}.{small}"] = f"Small {definition['display_name'].removesuffix(' Deposit')} Chunk"
         write(DATA / f"loot_tables/blocks/{sample}.json", {
             "type": "minecraft:block",
@@ -386,7 +426,6 @@ def main() -> None:
             "type": "kaleidoscope_cookery:millstone", "ingredient": {"item": f"{NS}:{chunk}"},
             "result": {"item": f"{NS}:{crushed}"},
         })
-        from generate_exposure_models import loot
         core = f"core_{family}"
         lang[f"block.{NS}.{core}"] = f"{family_name} Core"
         write(DATA / f"loot_tables/blocks/{core}.json", loot(family, core))
@@ -425,6 +464,8 @@ def main() -> None:
         })
 
         primary, coproducts = TECHNICAL_ASSAYS[family]
+        active_coproducts = [(material, grade) for material, grade in coproducts if material not in RETIRED_COPRODUCTS]
+        chamber_outputs = [(material, grade, canonical_output(material)) for material, grade in active_coproducts]
         processing = {
             "schema": "bc.ore_deposits.processing.v3",
             "family": family,
@@ -436,8 +477,9 @@ def main() -> None:
                     "pressure": 2.0,
                     "primary_count": 4,
                     "coproducts": [
-                        {"material": material, "grade": grade, "nominal_chance": GRADE[grade]}
-                        for material, grade in coproducts if material not in RETIRED_COPRODUCTS
+                        {"material": material, "grade": grade, "nominal_chance": GRADE[grade],
+                         "guaranteed_count": payout["count"]}
+                        for material, grade, payout in chamber_outputs
                     ],
                 },
                 "hand_sifting": {"input_count": 1, "primary_units": 1},
@@ -459,15 +501,12 @@ def main() -> None:
                 "selenite_count": 4, "water": 250,
                 "heat": "heated", "output": f"{NS}:diamond_chip",
             }
-        if family == "black_shale":
-            processing["routes"]["waterlogged_zinc"]["grades"]["trace"] = .025
         if family == "highland_skarn":
             for mesh in ("zinc", "brass"):
                 processing["routes"][f"waterlogged_{mesh}"]["grades"] = {}
             processing["routes"]["waterlogged_andesite"] = {
                 "input_count": 1, "output": canonical_output("molybdenum"),
             }
-            processing["routes"]["tech"]["coproducts"][0]["guaranteed_count"] = 1
         write(processing_dir / f"{family}.json", processing)
 
         write(recipes / f"compat/create/rinsing/{family}.json", {
@@ -490,18 +529,15 @@ def main() -> None:
                 wet_results = [processing["routes"]["waterlogged_andesite"]["output"]]
             elif family != "highland_skarn" and mesh == "zinc":
                 wet_results += [canonical_output(material, chance=GRADE[grade] / 8)
-                                for material, grade in coproducts
-                                if material not in RETIRED_COPRODUCTS
-                                and (grade in ("major", "minor") or family == "black_shale" and grade == "trace")]
+                                for material, grade in active_coproducts if grade in ("major", "minor")]
             elif family != "highland_skarn" and mesh == "brass":
                 wet_results += [canonical_output(material, chance=GRADE[grade] / 4)
-                                for material, grade in coproducts if material not in RETIRED_COPRODUCTS]
+                                for material, grade in active_coproducts]
             write(family_sifting / f"{mesh}_wet.json",
                   sifting_recipe(feed_id, mesh, wet_results, True))
 
         tech_results = [canonical_output(primary, 4)]
-        tech_results += [canonical_output(material) for material, _ in coproducts
-                         if material not in RETIRED_COPRODUCTS]
+        tech_results += [payout for _, _, payout in chamber_outputs]
         write(recipes / f"compat/pneumaticcraft/separation/{family}.json", {
             "type": "pneumaticcraft:pressure_chamber",
             "conditions": [{"type": "forge:mod_loaded", "modid": "pneumaticcraft"}],
@@ -627,7 +663,6 @@ def main() -> None:
     for index, material in enumerate(CONCENTRATE_MATERIALS):
         item = f"{material}_concentrate"
         write(item_models / f"{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
-        require_curated_item_texture(item_textures, item)
         lang[f"item.{NS}.{item}"] = f"{material.replace('_', ' ').title()} Concentrate"
         kind, output, fraction, fluid = MATERIALS[material]
         if fraction is not None:
@@ -649,7 +684,6 @@ def main() -> None:
     for index, (gem, output) in enumerate((("diamond", "minecraft:diamond"), ("emerald", "minecraft:emerald"), ("amethyst", "minecraft:amethyst_shard"))):
         item = f"{gem}_chip"
         write(item_models / f"{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{item}"}})
-        require_curated_item_texture(item_textures, item)
         lang[f"item.{NS}.{item}"] = f"{gem.title()} Chip"
         write(recipes / f"crafting/gem_chips/{gem}_assemble.json", {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": f"{NS}:{item}"}] * 9, "result": {"item": output}})
 
@@ -667,7 +701,6 @@ def main() -> None:
     for material in OWNED_MOLTEN_MATERIALS:
         bucket = f"molten_{material}_bucket"
         write(item_models / f"{bucket}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{bucket}"}})
-        require_curated_item_texture(item_textures, bucket)
         lang[f"item.{NS}.{bucket}"] = f"Molten {material.title()} Bucket"
         lang[f"block.{NS}.molten_{material}"] = f"Molten {material.title()}"
         write(RES / f"data/forge/tags/fluids/molten_{material}.json", {

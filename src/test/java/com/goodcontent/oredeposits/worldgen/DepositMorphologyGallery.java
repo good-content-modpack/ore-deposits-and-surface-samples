@@ -78,14 +78,14 @@ public final class DepositMorphologyGallery {
         graphics.setColor(new Color(175, 183, 191));
         graphics.drawString(morphology.getSerializedName() + "  |  deterministic samples at min / target / max body budget", 43, 76);
 
-        String[] classes = {"HOME — dominant Y-band body", "ECHO — distant-band body"};
+        Color color = familyColor(family);
         for (int row = 0; row < (definition.has("echo") ? 2 : 1); row++) {
             int target = definition.get((row == 0 ? "home" : "echo") + "_budget").getAsInt();
             int spread = definition.get((row == 0 ? "home" : "echo") + "_spread").getAsInt();
             DepositClass depositClass = row == 0 ? DepositClass.HOME : DepositClass.ECHO;
             graphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, 17));
-            graphics.setColor(COLORS.get(family));
-            graphics.drawString(classes[row] + "  Y " + band(definition, row == 0 ? "home" : "echo"), 43, 113 + row * 407);
+            graphics.setColor(color);
+            graphics.drawString(classCaption(definition, depositClass), 43, 113 + row * 407);
             int[] budgets = {target - spread, target, target + spread};
             for (int column = 0; column < 3; column++) {
                 int x = 38 + column * 487;
@@ -102,10 +102,10 @@ public final class DepositMorphologyGallery {
                 graphics.setColor(Color.WHITE);
                 graphics.drawString((column == 0 ? "MIN" : column == 1 ? "TARGET" : "MAX") + "  "
                         + budgets[column] + " blocks  span " + spans(shape), x + 14, y + 23);
-                drawIsometric(graphics, shape, x + 232, y + 173, COLORS.get(family));
-                drawProjection(graphics, shape, x + 16, y + 273, 132, 82, 'x', 'y', "FRONT x/y", COLORS.get(family));
-                drawProjection(graphics, shape, x + 166, y + 273, 132, 82, 'x', 'z', "TOP x/z", COLORS.get(family));
-                drawProjection(graphics, shape, x + 316, y + 273, 132, 82, 'z', 'y', "SIDE z/y", COLORS.get(family));
+                drawIsometric(graphics, shape, x + 232, y + 173, color);
+                drawProjection(graphics, shape, x + 16, y + 273, 132, 82, 'x', 'y', "FRONT x/y", color);
+                drawProjection(graphics, shape, x + 166, y + 273, 132, 82, 'x', 'z', "TOP x/z", color);
+                drawProjection(graphics, shape, x + 316, y + 273, 132, 82, 'z', 'y', "SIDE z/y", color);
             }
         }
         graphics.dispose();
@@ -155,22 +155,28 @@ public final class DepositMorphologyGallery {
         graphics.setColor(color);
         for (long cell : cells) {
             int h = (int) (cell >> 32), v = (int) cell;
-            int px = x + 7 + (int) Math.round((h - minH) * scale);
-            int py = y + height - 7 - (int) Math.round((v - minV) * scale);
-            graphics.fillRect(px, py, Math.max(2, (int) scale), Math.max(2, (int) scale));
+            var cellPixels = projectedCell(x + 7, y + height - 7, h - minH, v - minV, scale);
+            graphics.fillRect(cellPixels.x, cellPixels.y, cellPixels.width, cellPixels.height);
         }
+    }
+
+    static java.awt.Rectangle projectedCell(int left, int baseline, int column, int row, double scale) {
+        int x0 = left + (int) Math.round(column * scale), x1 = left + (int) Math.round((column + 1) * scale);
+        int y0 = baseline - (int) Math.round((row + 1) * scale), y1 = baseline - (int) Math.round(row * scale);
+        return new java.awt.Rectangle(x0, y0, x1 - x0, y1 - y0);
     }
 
     private static Map<String, Object> metrics(String family, DepositMorphology morphology, JsonObject definition) {
         Set<Set<BlockPos>> unique = new HashSet<>();
         int[] archetypes = new int[4];
         int minX = Integer.MAX_VALUE, maxX = 0, minY = Integer.MAX_VALUE, maxY = 0, minZ = Integer.MAX_VALUE, maxZ = 0;
+        int echoSample = 0, homeSample = 0;
         for (int index = 0; index < 256; index++) {
             boolean echo = definition.has("echo") && index % 4 == 0;
             String prefix = echo ? "echo" : "home";
             int target = definition.get(prefix + "_budget").getAsInt();
             int spread = definition.get(prefix + "_spread").getAsInt();
-            int budget = target - spread + Math.floorMod(index * 17, spread * 2 + 1);
+            int budget = sampleBudget(target, spread, echo ? echoSample++ : homeSample++);
             DepositSampleContext context = new DepositSampleContext(0x6e6f646573L,
                     new BlockPos(index * 37 - 4000, index % 97 - 48, index * 53 - 6000),
                     index * 0x9e3779b97f4a7c15L, budget, echo ? DepositClass.ECHO : DepositClass.HOME);
@@ -196,6 +202,15 @@ public final class DepositMorphologyGallery {
         return result;
     }
 
+    static Color familyColor(String family) {
+        String base = family.startsWith("fallout_") ? family.substring("fallout_".length()) : family;
+        return COLORS.getOrDefault(base, new Color(197, 174, 112));
+    }
+
+    static int sampleBudget(int target, int spread, int classIndex) {
+        return target - spread + Math.floorMod(classIndex, spread * 2 + 1);
+    }
+
     private static DepositMorphology morphology(String name) {
         for (DepositMorphology value : DepositMorphology.values()) if (value.getSerializedName().equals(name)) return value;
         throw new IllegalArgumentException(name);
@@ -209,7 +224,10 @@ public final class DepositMorphologyGallery {
                 - points.stream().mapToInt(p -> coordinate(p, axis)).min().orElse(0) + 1;
     }
     private static String spans(List<BlockPos> points) { return span(points, 'x') + "x" + span(points, 'y') + "x" + span(points, 'z'); }
-    private static String band(JsonObject definition, String key) { return definition.getAsJsonArray(key).get(0) + ".." + definition.getAsJsonArray(key).get(1); }
+    static String classCaption(JsonObject definition, DepositClass route) {
+        var height = definition.getAsJsonArray(route.getSerializedName());
+        return route.name() + " — Y " + height.get(0) + ".." + height.get(1);
+    }
     private static String title(String value) { return java.util.Arrays.stream(value.split("_")).map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1)).reduce((a, b) -> a + " " + b).orElse(value); }
     private static String slug(String value) { return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", ""); }
     private static Polygon polygon(int... values) { Polygon polygon = new Polygon(); for (int i = 0; i < values.length; i += 2) polygon.addPoint(values[i], values[i + 1]); return polygon; }

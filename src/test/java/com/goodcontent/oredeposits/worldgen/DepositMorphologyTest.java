@@ -50,6 +50,21 @@ final class DepositMorphologyTest {
         }
     }
 
+    @Test void fixedInputsExposeCurrentTemplateAliasesDespiteNormalTypeSalt() {
+        assertAlias(DepositMorphology.STACKED_REPLACEMENT_LENSES, 2, 3);
+        assertAlias(DepositMorphology.BROKEN_STRATIFORM_SEAM, 3);
+        assertAlias(DepositMorphology.LAMINATED_SHALE_STRINGERS, 2, 3);
+    }
+
+    private static void assertAlias(DepositMorphology kind, int... aliases) {
+        int budget = 112, strike = 7;
+        long seed = 0x5eedL;
+        var base = OreBody.sample(kind, budget, strike, seed, 0);
+        assertEquals(budget, base.size());
+        for (int alias : aliases) assertEquals(base, OreBody.sample(kind, budget, strike, seed, alias), kind.toString());
+        assertNotEquals(base, OreBody.sample(kind, budget, strike, seed, 1), kind.toString());
+    }
+
     @Test void proceduralFamiliesProduceHighSilhouetteVarietyAndAllArchetypes() {
         for (DepositMorphology morphology : DepositMorphology.values()) {
             Set<Set<BlockPos>> silhouettes = new HashSet<>();

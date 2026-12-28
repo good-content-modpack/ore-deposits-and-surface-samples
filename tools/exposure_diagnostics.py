@@ -14,7 +14,7 @@ import zipfile
 
 VERSION = '1.20.1-47.4.13'
 LAUNCH_SCHEMA = 'better_ore_exposure_probe.launch.v1'
-FAMILIES = frozenset(('coal_measures', 'ironstone', 'copper_bloom', 'tin_quartz',
+FAMILIES = frozenset(('coal_measures', 'copper_bloom', 'tin_quartz',
                       'brassroot', 'highland_skarn', 'ghostpitch', 'embercrown', 'black_shale'))
 SOUNDS_SHA1 = '40a4222b7ada165fa98cb9215129aeb8d9b6b379'
 SHADER_SHA256 = {
@@ -121,12 +121,13 @@ ADLODS_PSEUDO = ('Error loading class: com/endertech/minecraft/mods/adlods/depos
 
 def normalize_launch_metadata(raw, log_path):
     """Convert one prelaunch manifest into inputs bound to this native log's directory."""
-    if raw.get('schema') != LAUNCH_SCHEMA:
+    if not isinstance(raw, dict) or raw.get('schema') != LAUNCH_SCHEMA:
         raise ValueError('unsupported launch metadata schema')
     side = raw.get('side')
     round_index = raw.get('round')
+    family = raw.get('family')
     if (side not in ('client', 'server') or type(round_index) is not int or round_index not in (0, 1)
-            or raw.get('family') not in FAMILIES or raw.get('forge_version') != '47.4.13'
+            or not isinstance(family, str) or family not in FAMILIES or raw.get('forge_version') != '47.4.13'
             or raw.get('minecraft_version') != '1.20.1' or raw.get('profile') != 'isolated-userdev'):
         raise ValueError('wrong side, round, family, or pinned native profile')
     if log_path.name != f'native-round-{round_index}.log':
@@ -149,7 +150,7 @@ def normalize_launch_metadata(raw, log_path):
     cwd = log_path.resolve().parent
     return {'side': side, 'round': round_index, 'launch_cwd': str(cwd),
             'initial_absent_configs': [allowed[name] for name in config_basenames],
-            'optional_bic_provider_absent': 'borninchaosv' not in providers,
+            'optional_bic_provider_absent': 'born_in_chaos_v1' not in providers,
             'optional_adlods_absent': 'adlods' not in providers,
             'server_properties': str(cwd / 'server.properties'),
             'audio_backend': raw.get('openal_driver'),
@@ -186,13 +187,30 @@ def _config_name(path, cwd):
     return relative if relative in CONFIG_LIMITS['server'] | CONFIG_LIMITS['client'] else None
 
 
+def fixture_server_properties(path):
+    """Require unambiguous generated keys (not general Java Properties syntax)."""
+    settings = {}
+    # Java accepts CRLF, CR and LF. Do not treat other Unicode/ASCII controls as
+    # line boundaries, and never silently skip a malformed assignment.
+    for line in path.read_text(encoding='ascii').split('\n'):
+        if not line.strip(' \t\f') or line.lstrip(' \t\f').startswith(('#', '!')):
+            continue
+        match = re.fullmatch(r'([A-Za-z0-9_.-]+)=([\x20-\x7e\t]*)', line)
+        if not match or (len(line) - len(line.rstrip('\\'))) % 2:
+            raise ValueError('Ambiguous fixture server.properties assignment or continuation')
+        key, value = match.groups()
+        if key in settings:
+            raise ValueError(f'Duplicate fixture server.properties key: {key}')
+        settings[key] = value
+    return settings
+
+
 def _offline_verified(meta):
     try:
         props = Path(meta['server_properties'])
         if not props.is_file() or props.resolve() != (Path(meta['launch_cwd']) / 'server.properties').resolve():
             return False
-        settings = dict(line.split('=', 1) for line in props.read_text().splitlines()
-                        if '=' in line and not line.lstrip().startswith('#'))
+        settings = fixture_server_properties(props)
         return settings.get('online-mode') == 'false' and settings.get('server-ip') == '127.0.0.1'
     except (KeyError, OSError, ValueError):
         return False

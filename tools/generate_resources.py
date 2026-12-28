@@ -183,162 +183,6 @@ def write_rgba_png(path: Path, pixels: list[list[tuple[int, int, int, int]]]) ->
     path.write_bytes(png)
 
 
-def ore_chunk_display_name(display_name: str) -> str:
-    family_name = display_name.removesuffix(" Deposit")
-    if family_name.endswith(" Ore"):
-        return f"{family_name} Chunk"
-    return f"{family_name} Ore Chunk"
-
-
-def ore_chunk_loot_table(block_id: str, chunk_id: str) -> dict[str, object]:
-    return {
-        "type": "minecraft:block",
-        "pools": [
-            {
-                "rolls": 1.0,
-                "entries": [
-                    {
-                        "type": "minecraft:alternatives",
-                        "children": [
-                            {
-                                "type": "minecraft:item",
-                                "name": f"ore_deposits:{block_id}",
-                                "conditions": [
-                                    {
-                                        "condition": "minecraft:match_tool",
-                                        "predicate": {
-                                            "enchantments": [
-                                                {
-                                                    "enchantment": "minecraft:silk_touch",
-                                                    "levels": {"min": 1},
-                                                }
-                                            ]
-                                        },
-                                    }
-                                ],
-                            },
-                            {
-                                "type": "minecraft:item",
-                                "name": f"ore_deposits:{chunk_id}",
-                            },
-                        ],
-                    }
-                ],
-                "conditions": [{"condition": "minecraft:survives_explosion"}],
-            }
-        ],
-    }
-
-
-def generate_ore_chunks() -> None:
-    ore_dir = RESOURCES / "data" / "ore_deposits" / "ore_deposits"
-    item_model_dir = RESOURCES / "assets" / "ore_deposits" / "models" / "item"
-    item_texture_dir = RESOURCES / "assets" / "ore_deposits" / "textures" / "item"
-    loot_dir = RESOURCES / "data" / "ore_deposits" / "loot_tables" / "blocks"
-    recipe_dir = RESOURCES / "data" / "ore_deposits" / "recipes"
-    chunk_crushing_dir = recipe_dir / "compat" / "create" / "crushing" / "ore_chunks"
-    chunk_milling_dir = recipe_dir / "compat" / "create" / "milling" / "ore_chunks"
-    reassembly_dir = recipe_dir / "crafting" / "ore_reassembly"
-    chunk_tag_path = RESOURCES / "data" / "ore_deposits" / "tags" / "items" / "ore_chunks.json"
-    lang_path = RESOURCES / "assets" / "ore_deposits" / "lang" / "en_us.json"
-
-    for path in item_model_dir.glob("ore_chunk_*.json"):
-        path.unlink()
-    reset_dir(chunk_crushing_dir)
-    reset_dir(chunk_milling_dir)
-    reset_dir(reassembly_dir)
-
-    lang = json.loads(lang_path.read_text(encoding="utf-8"))
-    for key in list(lang):
-        if key.startswith("item.ore_deposits.ore_chunk_"):
-            del lang[key]
-
-    chunk_ids = []
-    for definition_path in sorted(ore_dir.glob("*.json")):
-        definition = json.loads(definition_path.read_text(encoding="utf-8"))
-        primary = next(
-            (variant for variant in definition["variants"] if variant["host"] == "stone"),
-            definition["variants"][0],
-        )
-        primary_block_id = primary["block_id"]
-        chunk_id = f"ore_chunk_{primary_block_id}"
-        crushed_id = f"crushed_{primary_block_id}"
-        texture_path = item_texture_dir / f"{chunk_id}.png"
-        if not texture_path.is_file():
-            raise RuntimeError(f"missing ore chunk texture: {texture_path.relative_to(ROOT)}")
-
-        chunk_ids.append(f"ore_deposits:{chunk_id}")
-        write_json(
-            item_model_dir / f"{chunk_id}.json",
-            {
-                "parent": "minecraft:item/generated",
-                "textures": {"layer0": f"ore_deposits:item/{chunk_id}"},
-            },
-        )
-        lang[f"item.ore_deposits.{chunk_id}"] = ore_chunk_display_name(definition["display_name"])
-
-        write_json(
-            chunk_crushing_dir / f"{primary_block_id}.json",
-            {
-                "type": "create:crushing",
-                "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                "ingredients": [{"item": f"ore_deposits:{chunk_id}"}],
-                "processingTime": 400,
-                "results": [
-                    {"item": f"ore_deposits:{crushed_id}"},
-                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
-                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
-                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.3},
-                ],
-            },
-        )
-        write_json(
-            chunk_milling_dir / f"{primary_block_id}.json",
-            {
-                "type": "create:milling",
-                "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                "ingredients": [{"item": f"ore_deposits:{chunk_id}"}],
-                "processingTime": 400,
-                "results": [
-                    {"item": f"ore_deposits:{crushed_id}"},
-                    {"item": f"ore_deposits:{crushed_id}", "chance": 0.1},
-                ],
-            },
-        )
-
-        for variant in definition["variants"]:
-            block_id = variant["block_id"]
-            host_block_id = variant["copy_properties_from"]
-            # Native role-dependent ore loot is owned by generate_exposure_models.py.
-            write_json(
-                recipe_dir / "compat" / "create" / "crushing" / f"{block_id}.json",
-                {
-                    "type": "create:crushing",
-                    "conditions": [{"type": "forge:mod_loaded", "modid": "create"}],
-                    "ingredients": [{"type": "forge:nbt", "item": f"ore_deposits:{block_id}"}],
-                    "processingTime": 250,
-                    "results": [
-                        {"item": f"ore_deposits:{chunk_id}"},
-                        {"item": host_block_id},
-                    ],
-                },
-            )
-            write_json(
-                reassembly_dir / f"{block_id}.json",
-                {
-                    "type": "minecraft:crafting_shapeless",
-                    "ingredients": [
-                        {"item": f"ore_deposits:{chunk_id}"},
-                        {"item": host_block_id},
-                    ],
-                    "result": {"item": f"ore_deposits:{block_id}"},
-                },
-            )
-
-    write_json(chunk_tag_path, {"replace": False, "values": chunk_ids})
-    write_json(lang_path, lang)
-
-
 def generate_oil_shale_texture(path: Path) -> None:
     palette = [
         (25, 27, 27, 255),
@@ -457,7 +301,11 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
 
     selected = ROOT / 'art/ore-material/supporting-review-01/textures/block'
     definitions = []
-    for definition_path in sorted(ore_dir.glob("*.json")):
+    texture_inputs = []
+    paths = sorted(ore_dir.glob("*.json"))
+    if not paths:
+        raise ValueError(f'No ore definitions found for surface sample generation: {ore_dir}')
+    for definition_path in paths:
         definition = json.loads(definition_path.read_text(encoding="utf-8"))
         family = definition["id"]
         if model_families and family not in model_families:
@@ -465,10 +313,17 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
         sample_id = f"surface_sample_{family}"
         # These reviewed tiles are emitted alongside the other ore art by ore_body_art.py.
         if not model_families and family not in ("black_shale", "highland_skarn", "ghostpitch", "embercrown"):
-            shutil.copyfile(selected / f'{sample_id}.png', block_texture_dir / f'{sample_id}.png')
+            texture_inputs.append(f'{sample_id}.png')
         definitions.append((
             sample_id, definition["display_name"].removesuffix(" Deposit"), f"ore_deposits:block/{sample_id}",
         ))
+    if not art_only and not model_families:
+        texture_inputs.append(f'{OIL_SHALE_TEXTURE}.png')
+    for filename in texture_inputs:
+        if not (selected / filename).is_file():
+            raise FileNotFoundError(selected / filename)
+    for filename in texture_inputs:
+        shutil.copyfile(selected / filename, block_texture_dir / filename)
     if art_only:
         # Keep the checked-in chip shapes and UV crops intact when refreshing art.
         for sample_id, _, texture in definitions:
@@ -485,7 +340,6 @@ def generate_surface_samples(*, art_only: bool = False, model_families: tuple[st
             raise ValueError(f"unknown surface sample families: {sorted(missing)}")
     else:
         definitions.append(("oil_seep", "Oil Seep", f"ore_deposits:block/{OIL_SHALE_TEXTURE}"))
-        shutil.copyfile(selected / f'{OIL_SHALE_TEXTURE}.png', block_texture_dir / f'{OIL_SHALE_TEXTURE}.png')
 
         for directory, patterns in (
             (blockstate_dir, ("crushed_*.json", "surface_sample_*.json")),
@@ -806,13 +660,13 @@ if __name__ == "__main__":
     mode.add_argument("--surface-samples-only", action="store_true")
     mode.add_argument("--surface-sample-models-only", nargs="+", metavar="FAMILY")
     mode.add_argument("--surface-sample-art-only", action="store_true")
-    mode.add_argument("--ore-chunks-only", action="store_true")
+    mode.add_argument("--ore-chunks-only", action="store_true", help=argparse.SUPPRESS)
     arguments = parser.parse_args()
     if arguments.surface_samples_only or arguments.surface_sample_art_only:
         generate_surface_samples(art_only=arguments.surface_sample_art_only)
     elif arguments.surface_sample_models_only:
         generate_surface_samples(model_families=tuple(arguments.surface_sample_models_only))
     elif arguments.ore_chunks_only:
-        generate_ore_chunks()
+        parser.error('--ore-chunks-only is retired; use tools/generate_phase3_resources.py for canonical processing resources')
     else:
         parser.error('Select a scoped mode. Body resources: generate_exposure_models.py --write and ore_body_art.py --write; worldgen: generate_geological_worldgen.py.')

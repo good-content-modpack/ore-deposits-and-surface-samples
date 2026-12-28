@@ -22,17 +22,20 @@
         {
           "material": "sulfur",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         },
         {
           "material": "iron",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "gold",
           "grade": "precious",
-          "nominal_chance": 0.05
+          "nominal_chance": 0.05,
+          "guaranteed_count": 1
         }
       ]
     },

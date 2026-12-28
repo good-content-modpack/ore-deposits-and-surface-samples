@@ -25,10 +25,9 @@ public abstract class UnearthedRawOreDropMixin {
         if (routedId == null || routedId.equals(originalId)) {
             return;
         }
-        Item routed = ForgeRegistries.ITEMS.getValue(routedId);
-        if (routed == null) {
+        if (!ForgeRegistries.ITEMS.containsKey(routedId)) {
             throw new IllegalStateException("Missing routed Unearthed ore drop item " + routedId);
         }
-        callback.setReturnValue(routed);
+        callback.setReturnValue(ForgeRegistries.ITEMS.getValue(routedId));
     }
 }

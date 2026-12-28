@@ -1,11 +1,12 @@
 package com.goodcontent.oredeposits.client;
 
 import com.goodcontent.oredeposits.RealisticOresMod;
+import com.goodcontent.oredeposits.salience.DepositIdentity;
 import com.goodcontent.oredeposits.salience.SalienceAspect;
-import com.goodcontent.oredeposits.registry.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
@@ -23,9 +24,10 @@ public final class SalienceTooltips {
 
     @SubscribeEvent
     public static void append(ItemTooltipEvent event) {
-        ResourceLocation id = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());
-        if (id == null || !id.getNamespace().equals(RealisticOresMod.MOD_ID)) return;
-        Identity identity = Identity.fromItemPath(id.getPath());
+        var item = event.getItemStack().getItem();
+        var identity = item instanceof BlockItem block
+                ? Identity.fromBlock(ForgeRegistries.BLOCKS.getKey(block.getBlock()))
+                : Identity.fromMaterial(ForgeRegistries.ITEMS.getKey(item));
         if (identity == null) return;
 
         event.getToolTip().add(Component.literal(identity.badge()).withStyle(style -> style.withFont(ASPECT_FONT))
@@ -34,7 +36,7 @@ public final class SalienceTooltips {
                         .withStyle(style -> style.withFont(DEFAULT_FONT).withColor(identity.aspect.color()))));
         event.getToolTip().add(Component.literal(identity.promise).withStyle(ChatFormatting.GRAY));
         if (Screen.hasShiftDown()) {
-            if (ModItems.usesPackNuggets()) {
+            if (ClientProcessingMode.usesPackNuggets()) {
                 event.getToolTip().add(Component.literal("Sifting: ").withStyle(ChatFormatting.WHITE)
                         .append(Component.literal(identity.packProducts()).withStyle(ChatFormatting.GRAY)));
                 return;
@@ -95,14 +97,18 @@ public final class SalienceTooltips {
             };
         }
 
-        static Identity fromItemPath(String path) {
-            return Arrays.stream(values()).filter(identity ->
-                    path.equals(identity.family)
-                            || path.equals("deepslate_" + identity.family)
-                            || path.equals("core_" + identity.family)
-                            || path.equals("ore_chunk_" + identity.family)
-                            || path.equals("small_ore_chunk_" + identity.family)
-                            || path.equals("crushed_" + identity.family)).findFirst().orElse(null);
+        static Identity fromBlock(ResourceLocation id) {
+            return id == null ? null : DepositIdentity.fromBlockId(id)
+                    .map(deposit -> Arrays.stream(values()).filter(i -> i.family.equals(deposit.family())).findFirst().orElse(null))
+                    .orElse(null);
+        }
+
+        static Identity fromMaterial(ResourceLocation id) {
+            if (id == null || !id.getNamespace().equals(RealisticOresMod.MOD_ID)) return null;
+            String path = id.getPath();
+            return Arrays.stream(values()).filter(identity -> path.equals("ore_chunk_" + identity.family)
+                    || path.equals("small_ore_chunk_" + identity.family)
+                    || path.equals("crushed_" + identity.family)).findFirst().orElse(null);
         }
     }
 }

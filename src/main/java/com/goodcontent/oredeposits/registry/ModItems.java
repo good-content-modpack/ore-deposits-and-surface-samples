@@ -91,14 +91,8 @@ public final class ModItems {
         return ORE_CHUNK_ITEMS_BY_ID.values().stream().map(RegistryObject::get).toList();
     }
 
-    // The standalone data pack still has the original processing chain. The pack's
-    // startup registry supplies these nuggets before creative/EMI indices are built.
-    public static boolean usesPackNuggets() {
-        return ForgeRegistries.ITEMS.containsKey(new net.minecraft.resources.ResourceLocation("kubejs", "tungsten_nugget"));
-    }
-
-    public static Collection<Item> getAllProcessingItems() {
-        if (usesPackNuggets()) return GEM_CHIP_ITEMS_BY_ID.values().stream().map(RegistryObject::get).toList();
+    public static Collection<Item> getAllProcessingItems(boolean usesPackNuggets) {
+        if (usesPackNuggets) return GEM_CHIP_ITEMS_BY_ID.values().stream().map(RegistryObject::get).toList();
         return java.util.stream.Stream.of(
                         RINSED_ORE_ITEMS_BY_ID, CONCENTRATE_ITEMS_BY_ID,
                         GEM_CHIP_ITEMS_BY_ID)

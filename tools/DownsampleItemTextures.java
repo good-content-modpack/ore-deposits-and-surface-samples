@@ -41,6 +41,7 @@ public final class DownsampleItemTextures {
     }
 
     private static void importMaster(Path root, String directory, String id, Path candidatePath) throws IOException {
+        if (!id.matches("[a-z0-9_-]+")) throw new IllegalArgumentException("Expected a single item name: " + id);
         BufferedImage candidate = read(candidatePath);
         if (!candidate.getColorModel().hasAlpha()) {
             throw new IOException("candidate has no real alpha channel: " + candidatePath);
@@ -66,12 +67,16 @@ public final class DownsampleItemTextures {
 
     private static Bounds visibleBounds(BufferedImage image, int alphaThreshold) throws IOException {
         int left = image.getWidth(), top = image.getHeight(), right = -1, bottom = -1;
+        boolean hasBackground = false;
         for (int y = 0; y < image.getHeight(); y++) for (int x = 0; x < image.getWidth(); x++) {
             if ((image.getRGB(x, y) >>> 24) >= alphaThreshold) {
                 left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y);
+            } else {
+                hasBackground = true;
             }
         }
         if (right < left) throw new IOException("image has no visible alpha content");
+        if (!hasBackground) throw new IOException("image has no transparent background");
         return new Bounds(left, top, right, bottom);
     }
 

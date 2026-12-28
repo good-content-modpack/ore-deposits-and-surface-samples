@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from gallery_contract import run_client_group
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('out', type=Path)
@@ -35,7 +36,7 @@ if a.subwild:
     cmd.insert(1, '-Dgeology.checkLayered=true')
 env = dict(os.environ, **launch['environment'], LIBGL_ALWAYS_SOFTWARE='1', ALSOFT_DRIVERS='null')
 with (out/'client.log').open('w') as log:
-    subprocess.run(['xvfb-run','-a',*cmd], cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
+    run_client_group(['xvfb-run','-a',*cmd], cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180)
 report = (out/'report.txt').read_text()
 # Nine families, three cosmetic arrangements, six faces; one additional host-free core set.
 faces_per_host = 9 * 3 * 6

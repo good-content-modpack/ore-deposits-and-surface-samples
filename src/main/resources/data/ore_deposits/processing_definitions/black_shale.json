@@ -22,27 +22,32 @@
         {
           "material": "copper",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 1
         },
         {
           "material": "iron",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "soul_sand",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         },
         {
           "material": "sulfur",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 2
         },
         {
           "material": "gold",
           "grade": "precious",
-          "nominal_chance": 0.05
+          "nominal_chance": 0.05,
+          "guaranteed_count": 1
         }
       ]
     },
@@ -58,8 +63,7 @@
       "input_count": 1,
       "grades": {
         "major": 0.125,
-        "minor": 0.0625,
-        "trace": 0.025
+        "minor": 0.0625
       }
     },
     "waterlogged_brass": {

@@ -47,6 +47,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -72,6 +73,7 @@ public final class ExposureServerProbe {
     private String sceneFamily;
     private boolean prepared;
     private boolean failed;
+    private boolean used;
 
     public ExposureServerProbe() {
         MinecraftForge.EVENT_BUS.register(this);
@@ -80,6 +82,8 @@ public final class ExposureServerProbe {
     @SubscribeEvent
     public void serverStarted(ServerStartedEvent event) {
         if (!Boolean.getBoolean("ore_deposits.exposureProbe")) return;
+        if (used) throw new IllegalStateException("Exposure probe requires a fresh JVM; previous evidence was not touched");
+        used = true;
         server = event.getServer();
         try {
             report.addProperty("schema", SCHEMA);
@@ -105,6 +109,17 @@ public final class ExposureServerProbe {
         } catch (Throwable error) {
             fail(error);
         }
+    }
+
+    @SubscribeEvent
+    public void serverStopped(ServerStoppedEvent event) {
+        if (event.getServer() != server) return;
+        prepared = false;
+        pendingLogins.clear();
+        joined.clear();
+        panels.clear();
+        miningBlocks.clear();
+        server = null;
     }
 
     private void registryAssertions(ServerLevel level) {
@@ -171,13 +186,19 @@ public final class ExposureServerProbe {
         }
         require(families.equals(new HashSet<>(ExposureField.FAMILIES)), "Missing hosted families: " + families);
         require(!unrelated.isEmpty(), "No unrelated EV negative controls registered");
-        require(miningBlocks.size() == 27, "Expected 27 native ore types; observed " + miningBlocks.size());
+        Set<String> expectedNative = new HashSet<>();
+        for (String family : ExposureField.FAMILIES) {
+            for (String prefix : List.of("", "deepslate_", "core_")) expectedNative.add("ore_deposits:" + prefix + family);
+        }
+        Set<String> actualNative = new HashSet<>();
+        miningBlocks.forEach(block -> actualNative.add(id(block)));
+        require(actualNative.equals(expectedNative), "Unexpected native ore types: " + actualNative);
         miningBlocks.addAll(representative.values());
-        Block gravel = requiredBlock("excavated_variants:exposure_probe_gravel_ironstone");
+        Block gravel = requiredBlock("excavated_variants:exposure_probe_gravel_copper_bloom");
         var pick = new ItemStack(Items.NETHERITE_PICKAXE);
         var shovel = new ItemStack(Items.NETHERITE_SHOVEL);
         for (boolean core : List.of(false, true)) for (int face = 0; face < 3; face++) {
-            var block = core ? requiredBlock("ore_deposits:core_ironstone") : gravel;
+            var block = core ? requiredBlock("ore_deposits:core_copper_bloom") : gravel;
             var state = block.defaultBlockState().setValue(ExposureState.STYLE, face);
             require(pick.isCorrectToolForDrops(state) == core && shovel.isCorrectToolForDrops(state) != core,
                     "Wrong gravel ore harvest tool for ore_face=" + face);
@@ -188,7 +209,7 @@ public final class ExposureServerProbe {
         report.add("hosted_assertions", own);
         report.add("unrelated_without_style", unrelated);
         report.addProperty("family_count", families.size());
-        report.addProperty("native_ore_types", 27);
+        report.addProperty("native_ore_types", actualNative.size());
         Block nativeSceneOre = requiredBlock("ore_deposits:" + sceneFamily);
         Block deepslate = requiredBlock("ore_deposits:deepslate_" + sceneFamily);
         Block unearthed = all.stream().filter(block -> block instanceof ModifiedOreBlock)

@@ -22,27 +22,32 @@
         {
           "material": "quartz",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         },
         {
           "material": "aluminum",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "amethyst",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         },
         {
           "material": "lapis",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         },
         {
           "material": "emerald",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 2
         }
       ]
     },

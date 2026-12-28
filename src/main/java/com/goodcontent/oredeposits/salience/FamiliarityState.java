@@ -1,6 +1,7 @@
 package com.goodcontent.oredeposits.salience;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /** Real-time, offline-aware familiarity for one aspect. */
 public record FamiliarityState(int level, long lastCueMillis, long decayAnchorMillis) {
@@ -46,7 +47,9 @@ public record FamiliarityState(int level, long lastCueMillis, long decayAnchorMi
 
     public static FamiliarityState load(CompoundTag tag, long now) {
         if (tag.isEmpty()) return fresh(now);
-        return new FamiliarityState(tag.getInt("Level"), tag.getLong("LastCue"),
-                tag.contains("DecayAnchor") ? tag.getLong("DecayAnchor") : now).decay(now);
+        long lastCue = tag.contains("LastCue", Tag.TAG_LONG) ? Math.max(0, tag.getLong("LastCue")) : 0;
+        long anchor = tag.contains("DecayAnchor", Tag.TAG_LONG) ? tag.getLong("DecayAnchor") : 0;
+        if (anchor <= 0) anchor = lastCue > 0 && lastCue <= now ? lastCue : now;
+        return new FamiliarityState(tag.getInt("Level"), lastCue, anchor).decay(now);
     }
 }

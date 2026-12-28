@@ -51,13 +51,14 @@ final class ExcavatedExposureContractTest {
     void inheritedAliasesAndNonGeneratedHostTexturesSurvive() {
         JsonObject model = JsonParser.parseString("""
                 {"textures":{"side":"excavated_variants:block/granite_ironstone_0_1",
-                 "particle":"#side","untouched":"minecraft:block/stone"}}
+                 "particle":"#side","inherited":"#rock_from_parent","untouched":"minecraft:block/stone"}}
                 """).getAsJsonObject();
         JsonObject textures = ExcavatedExposureModels.decorate(model,
                 "excavated_variants:block/granite_ironstone_0", "ironstone")
                 .getAsJsonObject().getAsJsonObject("textures");
         for (int slot = 0; slot < 3; slot++) {
             assertEquals("#slot" + slot + "_side", textures.get("slot" + slot + "_particle").getAsString());
+            assertEquals("#rock_from_parent", textures.get("slot" + slot + "_inherited").getAsString());
             assertEquals("minecraft:block/stone", textures.get("slot" + slot + "_untouched").getAsString());
         }
     }

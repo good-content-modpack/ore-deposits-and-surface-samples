@@ -55,23 +55,18 @@ public final class HostedBodyPlacement {
         List<BlockPos> offsets = morphology.sample(context);
         Map<BlockPos,BlockState> footprint = new LinkedHashMap<>();
         int unavailable=0;
-        // Keep full geometry across internal chunk seams. On a decorating thread, shift an
-        // overhanging tip inward by the minimum distance instead of shearing it off at a chunk
-        // plane. Never pull a remote origin into this region or request a neighbor chunk.
+        // Fit across internal seams where possible; for a larger occurrence retain only
+        // the cells within the writable decoration window. Never re-anchor a remote start.
         BlockPos anchor=origin;
+        HostedDecorationWindow window = null;
         if (!offsets.isEmpty() && level instanceof WorldGenRegion region) {
-            var center=region.getCenter();
-            if(center.getChessboardDistance(new ChunkPos(origin))>1)
-                return new Result(offsets.size(),offsets.size(),0,0);
-            int minX=0,maxX=0,minZ=0,maxZ=0;
-            for(var p:offsets){minX=Math.min(minX,p.getX());maxX=Math.max(maxX,p.getX());
-                minZ=Math.min(minZ,p.getZ());maxZ=Math.max(maxZ,p.getZ());}
-            if(maxX-minX>=48||maxZ-minZ>=48)return new Result(offsets.size(),offsets.size(),0,0);
-            anchor=new BlockPos(net.minecraft.util.Mth.clamp(origin.getX(),center.getMinBlockX()-16-minX,center.getMaxBlockX()+16-maxX),origin.getY(),
-                    net.minecraft.util.Mth.clamp(origin.getZ(),center.getMinBlockZ()-16-minZ,center.getMaxBlockZ()+16-maxZ));
+            window = new HostedDecorationWindow(region.getCenter());
+            if (!window.contains(origin)) return new Result(offsets.size(), offsets.size(), 0, 0);
+            anchor = window.anchor(origin, offsets);
         }
         for (BlockPos offset : offsets) {
             BlockPos p=anchor.offset(offset);
+            if (window != null && !window.contains(p)) { unavailable++; continue; }
             if (skarn && p.getY() < SKARN_MIN_Y) continue;
             if (bounds != null && !bounds.allowsBlockY(p.getY())) continue;
             if (level.isOutsideBuildHeight(p) || !level.ensureCanWrite(p)) { unavailable++; continue; }

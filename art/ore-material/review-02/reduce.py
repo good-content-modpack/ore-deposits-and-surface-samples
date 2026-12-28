@@ -1,17 +1,20 @@
 """Reduce actual two-panel Codex masters; no pixel synthesis, palette swaps, filtering or dithering."""
 from pathlib import Path
-import hashlib,json
+import hashlib,json,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 ROOT=Path(__file__).resolve().parent
 NAMES=['coal_measures','ironstone','copper_bloom','tin_quartz','brassroot','evaporite_beds','hotstone','black_shale']
-HOST=Path('/home/dev/mod_source/ore-deposits-and-surface-samples/art/host-textures/minecraft-1.20.1/stone.png')
+REPO=ROOT.parents[2]
+HOST=REPO/'art/host-textures/minecraft-1.20.1/stone.png'
 NN=Image.Resampling.NEAREST
 
 def keyed(p):
  r,g,b=p[:3];return min(r,b)>95 and min(r,b)>1.55*g+12 and abs(r-b)<115
 
 def reduce_one(src,host):
- im=Image.open(src).convert('RGB');w,h=im.size;assert w>=1024 and h>=512
+ if host.size!=(16,16):raise ValueError(f'{HOST}: expected 16×16 host, got {host.size}')
+ im=Image.open(src).convert('RGB');w,h=im.size
+ if w<1024 or h<512:raise ValueError(f'{src}: expected at least 1024×512, got {im.size}')
  half=w//2;side=min(half,h);best=None
  # Discard only the narrow antialiased chroma fringe at source resolution. No changes to RGB.
  left=im.crop((0,0,half,h));alpha=Image.frombytes('L',left.size,bytes(0 if keyed(p) else 255 for p in left.get_flattened_data())).filter(ImageFilter.MinFilter(3))
@@ -41,7 +44,14 @@ def reduce_one(src,host):
  name=src.stem;overlay.save(ROOT/f'overlays/{name}.png');margin.save(ROOT/f'16x16/{name}_margin.png');solid.save(ROOT/f'16x16/{name}_solid.png');
  return dict(master=src.name,master_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),size=[w,h],margin_box=box,solid_box=rbox,ore_texels=n,coverage=round(100*n/256,1))
 
-def font(n,b=False,mono=False):return ImageFont.truetype('/usr/share/fonts/truetype/liberation/Liberation'+('Mono' if mono else 'Sans')+('-Bold.ttf' if b else '-Regular.ttf'),n)
+def font(n,b=False,mono=False):
+ name='Liberation'+('Mono' if mono else 'Sans')+('-Bold.ttf' if b else '-Regular.ttf')
+ directory=os.environ.get('ORE_ART_FONT_DIR')
+ return ImageFont.truetype(str(Path(directory)/name) if directory else name,n)
+
+def check_fonts():
+ for b in (False,True):
+  for mono in (False,True):font(16,b,mono)
 
 def gallery(rows):
  w,h=1536,876;bg='#101516';card='#1b2324';fg='#eff0e7';muted='#a5b5b4';accent='#e1ae78';im=Image.new('RGB',(w,h),bg);d=ImageDraw.Draw(im)
@@ -59,9 +69,11 @@ def gallery(rows):
  im.save(ROOT/'ore-art-review.png')
 
 def main():
- host=Image.open(HOST).convert('RGB');assert host.size==(16,16);rows={}
+ host=Image.open(HOST).convert('RGB')
+ if host.size!=(16,16):raise ValueError(f'{HOST}: expected 16×16 host, got {host.size}')
+ check_fonts();rows={}
  for name in NAMES:
   p=ROOT/'masters'/(name+'.png');
   if p.exists():rows[name]=reduce_one(p,host)
- (ROOT/'manifest.json').write_text(json.dumps({'process':'split, square crop, centre-sampled NEAREST, chroma key on margin only; final stone composite','host':str(HOST),'host_sha256':hashlib.sha256(HOST.read_bytes()).hexdigest(),'textures':rows},indent=2)+'\n');gallery(rows);print({k:r['coverage'] for k,r in rows.items()})
+ (ROOT/'manifest.json').write_text(json.dumps({'process':'split, square crop, centre-sampled NEAREST, chroma key on margin only; final stone composite','host':HOST.relative_to(REPO).as_posix(),'host_sha256':hashlib.sha256(HOST.read_bytes()).hexdigest(),'textures':rows},indent=2)+'\n');gallery(rows);print({k:r['coverage'] for k,r in rows.items()})
 if __name__=='__main__':main()

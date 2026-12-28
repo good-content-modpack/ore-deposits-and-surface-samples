@@ -60,7 +60,8 @@ public final class ExcavatedExposureModels {
             }
             for (int slot = 0; slot < 3; slot++) {
                 String sibling = ordinal != null ? stem + (first + slot) + ordinal
-                        : texture.startsWith("#") ? "#slot" + slot + "_" + texture.substring(1) : texture;
+                        : texture.startsWith("#") && originals.has(texture.substring(1))
+                        ? "#slot" + slot + "_" + texture.substring(1) : texture;
                 if (entry.getKey().equals("mineral") && texture.startsWith("ore_deposits:block/body/overlays/"))
                     sibling = texture.replace("margin_0", "margin_" + slot);
                 textures.addProperty("slot" + slot + "_" + entry.getKey(), sibling);

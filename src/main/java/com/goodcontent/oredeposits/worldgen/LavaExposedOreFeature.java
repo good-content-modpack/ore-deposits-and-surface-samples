@@ -115,7 +115,7 @@ public final class LavaExposedOreFeature extends OreFeature {
                             BlockState currentState = section.getBlockState(sectionX, sectionY, sectionZ);
 
                             for (OreConfiguration.TargetBlockState target : config.targetStates) {
-                                if (canPlaceLavaExposedOre(currentState, sections::getBlockState, random, target, mutablePos)) {
+                                if (canPlaceLavaExposedOre(currentState, sections::getBlockState, random, config, target, mutablePos)) {
                                     section.setBlockState(sectionX, sectionY, sectionZ, target.state, false);
                                     ++placed;
                                     break;
@@ -134,9 +134,10 @@ public final class LavaExposedOreFeature extends OreFeature {
             BlockState currentState,
             Function<BlockPos, BlockState> blockReader,
             RandomSource random,
+            OreConfiguration config,
             OreConfiguration.TargetBlockState target,
             BlockPos.MutableBlockPos pos) {
-        return target.target.test(currentState, random)
+        return OreFeature.canPlaceOre(currentState, blockReader, random, config, target, pos)
                 && Feature.checkNeighbors(blockReader, pos, state -> state.getFluidState().is(FluidTags.LAVA));
     }
 }

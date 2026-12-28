@@ -1,4 +1,6 @@
 """Prepare/present 65 supporting texture candidates (no edits to runtime resources)."""
+if not __debug__:
+    raise SystemExit('Art verification requires assertions; run Python without -O or PYTHONOPTIMIZE')
 import hashlib,io,json,os,shutil,sys,zipfile
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
@@ -52,12 +54,17 @@ def loadjar():
  with zipfile.ZipFile(JAR) as z:
   prefix=NS+'textures/';targets={p[len(prefix):-4] for p in z.namelist() if p.startswith(prefix) and p.endswith('.png') and (p.startswith(prefix+'item/') or p.startswith(prefix+'gui/') or p.startswith(prefix+'block/surface_sample_') or p==prefix+'block/oil_bearing_shale.png')};refs={json.loads(z.read(p)).get('textures',{}).get('layer0','') for p in z.namelist() if p.startswith(NS+'models/item/') and p.endswith('.json')};return targets,refs
 
+def extraction_is_current(row, path, ids):
+ return (row is not None and row.get('original_sha256')==H(path)
+         and [cell.get('asset') for cell in row.get('cells',[])]==list(ids)
+         and all(outpath(i).is_file() for i in ids))
+
 def assemble():
  track=ROOT/'generation.json';rows=json.loads(track.read_text()) if track.exists() else {}; (ROOT/'masters').mkdir(exist_ok=True)
  for name,ids in SPECS.items():
   path=ROOT/'masters'/(name+'.png');source=SOURCE/path.name
   if source.exists() and (not path.exists() or H(path)!=H(source)):shutil.copyfile(source,path)
-  if path.exists() and (name not in rows or rows[name]['original_sha256']!=H(path) or any(not outpath(i).exists() for i in ids)):
+  if path.is_file() and not extraction_is_current(rows.get(name),path,ids):
    rows[name]=extract(path,ids);track.write_text(json.dumps(rows,indent=2)+'\n')
  if all(outpath('slot_'+str(i)).exists() for i in range(8)):
   atlas=Image.new('RGBA',(144,18));
@@ -94,19 +101,45 @@ def gallery(directrefs):
   cx=1000+i*105;tile('slot_'+str(i),cx,955,4);text(cx,1012,name,16,muted if 'Legacy' in name else fg,anchor='mt')
  text(30,1080,'65 TEXTURES   /   55 ITEM SPRITES   +   9 BLOCK FACES   +   1 EIGHT-SLOT BADGE ATLAS     •     REVIEW ONLY',18,gold,True,True);im.save(ROOT/'supporting-art-review.png')
 
-def verify(rows,targets):
+def verify(rows,targets,originals=None):
  actual={str(p.relative_to(T))[:-4] for p in T.rglob('*.png')};assert actual==targets and len(targets)==65,(actual^targets,len(actual));assert set(rows)==set(SPECS) and len(rows)==18
- rawbase=Path('/home/dev/.codex-local/generated_images/01a24862-c059-7e62-9e86-77e837584d9d');rawhash={H(p):p.name for p in rawbase.glob('*.png')};byid={};unique=set();manifest={}
+ local=set()
+ for name,ids in SPECS.items():
+  path=ROOT/'masters'/f'{name}.png'
+  if not path.is_file():raise FileNotFoundError(f'Missing local source master: {path}')
+  if not extraction_is_current(rows[name],path,ids):raise ValueError(f'{path}: digest or ordered quadrant assignments changed')
+  digest=H(path)
+  if digest in local:raise ValueError(f'{path}: duplicate source master')
+  local.add(digest)
+ rawhash=None
+ if originals is not None:
+  if not originals.is_dir():raise FileNotFoundError(f'External original directory unavailable: {originals}')
+  rawhash={H(p):p.name for p in originals.glob('*.png')}
+  if not rawhash:raise ValueError(f'No original PNGs in {originals}')
+ byid={};unique=set();manifest={}
  with zipfile.ZipFile(JAR) as z:
   for id in sorted(actual):
    im=Image.open(outpath(id)).convert('RGBA');old=Image.open(io.BytesIO(z.read(NS+'textures/'+id+'.png'))).convert('RGBA');assert im.size==old.size and im.tobytes()!=old.tobytes();assert im.tobytes() not in unique;unique.add(im.tobytes());col=im.get_flattened_data();assert not any(key(p) for p in col if p[3]),id
    if id.startswith('item/'):assert im.getchannel('A').getextrema()==(0,255); bb=im.getbbox();assert bb and bb[0]>0 and bb[1]>0 and bb[2]<16 and bb[3]<16,(id,bb)
    if id.startswith('block/'):assert im.getchannel('A').getextrema()==(255,255)
    manifest[id]=H(outpath(id))
- for name,r in rows.items():
-  assert r['original_sha256'] in rawhash;byid[name]=rawhash[r['original_sha256']]
- assert len(set(byid.values()))==18;assert len({Image.open(outpath('slot_'+str(i))).tobytes() for i in range(8)})==8
- (ROOT/'asset-hashes.json').write_text(json.dumps(manifest,indent=2)+'\n');(ROOT/'codex-source-ids.json').write_text(json.dumps(byid,indent=2)+'\n');print('Verified all 65 source-relative PNG paths and native dimensions; no unchanged or duplicate texture; 18 distinct Codex originals.')
+ if rawhash is not None:
+  for name,r in rows.items():
+   if r['original_sha256'] not in rawhash:raise ValueError(f'{name}: no matching external original')
+   byid[name]=rawhash[r['original_sha256']]
+  assert len(set(byid.values()))==18
+ assert len({Image.open(outpath('slot_'+str(i))).tobytes() for i in range(8)})==8
+ (ROOT/'asset-hashes.json').write_text(json.dumps(manifest,indent=2)+'\n')
+ if rawhash is not None:(ROOT/'codex-source-ids.json').write_text(json.dumps(byid,indent=2)+'\n')
+ print('Verified all 65 source-relative PNG paths and native dimensions; no unchanged or duplicate texture; 18 distinct local masters.')
+ print('External originals verified.' if rawhash is not None else 'External originals not checked; pass --originals DIR.')
 if __name__=='__main__':
- rows=assemble();targets,refs=loadjar();gallery(refs);print('sheets:',len(rows),'of 18');
- if '--verify' in sys.argv:verify(rows,targets)
+ import argparse
+ parser=argparse.ArgumentParser(description=__doc__)
+ parser.add_argument('--verify',action='store_true');parser.add_argument('--originals',type=Path)
+ args=parser.parse_args()
+ if args.originals and not args.verify:parser.error('--originals requires --verify')
+ targets,refs=loadjar()
+ if args.verify:verify(json.loads((ROOT/'generation.json').read_text()),targets,args.originals)
+ else:
+  rows=assemble();gallery(refs);print('sheets:',len(rows),'of 18')

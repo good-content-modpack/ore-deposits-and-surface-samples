@@ -4,7 +4,6 @@ import com.goodcontent.oredeposits.salience.DepositSurveyEpisodes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -98,7 +97,8 @@ public final class SurfaceSampleBlock extends Block implements SimpleWaterlogged
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos position, CollisionContext context) {
-        return SHAPE;
+        var offset = state.getOffset(level, position);
+        return SHAPE.move(offset.x, offset.y, offset.z);
     }
 
     @Override
@@ -146,8 +146,4 @@ public final class SurfaceSampleBlock extends Block implements SimpleWaterlogged
                 : super.getFluidState(state);
     }
 
-    @Override
-    public boolean canPlaceLiquid(BlockGetter level, BlockPos position, BlockState state, net.minecraft.world.level.material.Fluid fluid) {
-        return !state.getValue(WATERLOGGED) && fluid.is(FluidTags.WATER);
-    }
 }

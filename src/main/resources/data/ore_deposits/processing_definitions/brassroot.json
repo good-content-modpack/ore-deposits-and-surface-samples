@@ -22,17 +22,20 @@
         {
           "material": "lead",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "cadmium",
           "grade": "trace",
-          "nominal_chance": 0.2
+          "nominal_chance": 0.2,
+          "guaranteed_count": 1
         },
         {
           "material": "silver",
           "grade": "precious",
-          "nominal_chance": 0.05
+          "nominal_chance": 0.05,
+          "guaranteed_count": 1
         }
       ]
     },

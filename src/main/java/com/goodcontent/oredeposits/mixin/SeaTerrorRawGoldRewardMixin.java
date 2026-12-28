@@ -25,10 +25,9 @@ public abstract class SeaTerrorRawGoldRewardMixin {
         if (output == null) {
             throw new IllegalStateException("Invalid routed Sea Terror reward identifier");
         }
-        Item item = ForgeRegistries.ITEMS.getValue(output);
-        if (item == null) {
+        if (!ForgeRegistries.ITEMS.containsKey(output)) {
             throw new IllegalStateException("Missing routed Sea Terror reward item " + output);
         }
-        return item;
+        return ForgeRegistries.ITEMS.getValue(output);
     }
 }

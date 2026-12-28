@@ -396,45 +396,56 @@ public final class ExposureClientProbe {
         if (stage == Stage.FAILED || stage == Stage.DONE) return;
         Stage failedStage = stage;
         move(Stage.FAILED);
-        JsonObject report = new JsonObject();
-        report.addProperty("schema", "better_ore_exposure_probe.client.v1");
-        report.addProperty("status", "fail");
-        report.addProperty("family", FAMILY);
-        report.addProperty("stage", failedStage.toString());
-        report.addProperty("error", failure.toString());
-        if (activePosition != null) report.addProperty("active_position", activePosition);
-        if (activeInspection != null) report.add("partial_model_inspection", activeInspection);
-        report.addProperty("cached_quad_count", ExposureBakedModel.cachedQuadCount());
-        if (before != null) report.add("before", before);
-        if (after != null) report.add("after", after);
-        if (beforeCapture != null) report.add("screenshot_before", beforeCapture);
-        if (afterCapture != null) report.add("screenshot_after", afterCapture);
-        report.add("ev_model_resources", generatedEvModels(minecraft));
-        report.add("ev_texture_and_atlas", generatedEvTextures(minecraft));
         try {
-            if (minecraft.getMainRenderTarget() != null && minecraft.getWindow() != null
-                    && minecraft.getWindow().getWidth() > 0 && minecraft.getWindow().getHeight() > 0) {
-                Path screenshot = minecraft.gameDirectory.toPath().resolve("screenshots/failure.png");
-                Files.createDirectories(screenshot.getParent());
-                try (var image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
-                    image.writeToFile(screenshot);
-                    JsonObject frame = new JsonObject();
-                    frame.addProperty("path", screenshot.toAbsolutePath().toString());
-                    frame.addProperty("width", image.getWidth());
-                    frame.addProperty("height", image.getHeight());
-                    frame.addProperty("sha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                            .digest(Files.readAllBytes(screenshot))));
-                    report.add("failure_framebuffer", frame);
-                }
-            }
-        } catch (Throwable captureFailure) {
-            report.addProperty("failure_framebuffer_error", captureFailure.toString());
-            failure.addSuppressed(captureFailure);
+            JsonObject report = new JsonObject();
+            report.addProperty("schema", "better_ore_exposure_probe.client.v1");
+            report.addProperty("status", "fail");
+            report.addProperty("family", FAMILY);
+            report.addProperty("stage", failedStage.toString());
+            report.addProperty("error", failure.toString());
+            if (activePosition != null) report.addProperty("active_position", activePosition);
+            if (activeInspection != null) report.add("partial_model_inspection", activeInspection);
+            if (before != null) report.add("before", before);
+            if (after != null) report.add("after", after);
+            if (beforeCapture != null) report.add("screenshot_before", beforeCapture);
+            if (afterCapture != null) report.add("screenshot_after", afterCapture);
+            diagnostic(report, failure, "cached_quad_count", () ->
+                    report.addProperty("cached_quad_count", ExposureBakedModel.cachedQuadCount()));
+            diagnostic(report, failure, "ev_model_resources", () -> report.add("ev_model_resources", generatedEvModels(minecraft)));
+            diagnostic(report, failure, "ev_texture_and_atlas", () -> report.add("ev_texture_and_atlas", generatedEvTextures(minecraft)));
+            diagnostic(report, failure, "failure_framebuffer", () -> captureFailureFrame(minecraft, report));
+            diagnostic(report, failure, "report_write", () -> writeReport(minecraft, report));
+        } finally {
+            try { failure.printStackTrace(); }
+            finally { minecraft.stop(); }
         }
-        try { writeReport(minecraft, report); }
-        catch (IOException writeFailure) { failure.addSuppressed(writeFailure); }
-        failure.printStackTrace();
-        minecraft.stop();
+    }
+
+    @FunctionalInterface private interface Diagnostic { void run() throws Exception; }
+
+    private static void diagnostic(JsonObject report, Throwable failure, String name, Diagnostic action) {
+        try { action.run(); }
+        catch (Throwable secondary) {
+            if (secondary != failure) failure.addSuppressed(secondary);
+            report.addProperty(name + "_error", secondary.getClass().getName());
+        }
+    }
+
+    private static void captureFailureFrame(Minecraft minecraft, JsonObject report) throws Exception {
+        if (minecraft.getMainRenderTarget() == null || minecraft.getWindow() == null
+                || minecraft.getWindow().getWidth() <= 0 || minecraft.getWindow().getHeight() <= 0) return;
+        Path screenshot = minecraft.gameDirectory.toPath().resolve("screenshots/failure.png");
+        Files.createDirectories(screenshot.getParent());
+        try (var image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
+            image.writeToFile(screenshot);
+            JsonObject frame = new JsonObject();
+            frame.addProperty("path", screenshot.toAbsolutePath().toString());
+            frame.addProperty("width", image.getWidth());
+            frame.addProperty("height", image.getHeight());
+            frame.addProperty("sha256", HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                    .digest(Files.readAllBytes(screenshot))));
+            report.add("failure_framebuffer", frame);
+        }
     }
 
     private static JsonArray generatedEvModels(Minecraft minecraft) {

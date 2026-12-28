@@ -55,6 +55,21 @@ final class OreSalienceContractTest {
     }
 
     @Test
+    void savedLastCueIsTheOfflineAnchorWhenTheNewFieldIsAbsent() {
+        long lastCue = 1_000_000L;
+        long now = lastCue + 5 * FamiliarityState.DECAY_STEP_MILLIS;
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putInt("Level", 5);
+        tag.putLong("LastCue", lastCue);
+        var loaded = FamiliarityState.load(tag, now);
+        assertEquals(0, loaded.level());
+        assertEquals(1, loaded.afterCue(now).level());
+        assertTrue(loaded.afterCue(now).mayCue(now + 30_000));
+        tag.putString("LastCue", "invalid");
+        assertEquals(5, FamiliarityState.load(tag, now).level());
+    }
+
+    @Test
     void persistenceRoundTripsAndBackwardClockCannotLockPlayerOut() {
         FamiliarityState original = new FamiliarityState(3, 50_000L, 40_000L);
         assertEquals(original, FamiliarityState.load(original.save(), 50_000L));

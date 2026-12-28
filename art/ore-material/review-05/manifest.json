@@ -7,13 +7,13 @@
       "coal_measures": {
         "margin_ore_texels": 49,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 0,
         "original_core_sha256": "f82a87d579f14dc068bb1cd97cc925044a095c1ca6193bcc59ec8e84b72994ab"
       },
       "ironstone": {
         "margin_ore_texels": 49,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 201,
         "original_core_sha256": "87ee158bf84cdb5d2dec3fc65f6539a91aa0a251bb757e4d0606cf2ba0df1c66"
       },
       "copper_bloom": {
@@ -57,13 +57,13 @@
       "coal_measures": {
         "margin_ore_texels": 49,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 0,
         "original_core_sha256": "24ef5cbd14bd78aee0ff36584c88cfa0992fe5f7388d4b1669ea98d61b0ceead"
       },
       "ironstone": {
         "margin_ore_texels": 49,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 201,
         "original_core_sha256": "bdea5eba9aa7aff90e99ec9b40a6266b918b4a1b29c977e1928fb6178177a93d"
       },
       "copper_bloom": {
@@ -107,13 +107,13 @@
       "coal_measures": {
         "margin_ore_texels": 49,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 0,
         "original_core_sha256": "adbf3ee42a3e96c2e41c6a1d9de43ef833ec5a8a31214338871886a7e66777f3"
       },
       "ironstone": {
         "margin_ore_texels": 48,
         "core_host_texels": 51,
-        "core_original_texels": 205,
+        "core_original_texels": 201,
         "original_core_sha256": "4dbfcb88901b410b6687d4c6e1222d388ec074df00f41140050ffda14afab1fb"
       },
       "copper_bloom": {

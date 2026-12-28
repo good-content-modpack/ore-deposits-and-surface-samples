@@ -1,10 +1,17 @@
 """Preview the 24 reviewed cores with 51/256 vanilla stone texels; don't repaint the ore."""
+if not __debug__:
+    raise SystemExit('Art verification requires assertions; run Python without -O or PYTHONOPTIMIZE')
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import hashlib,json,random,shutil
 ROOT=Path(__file__).resolve().parent; SRC=ROOT.parent/'review-03'
 VERS=('v1','v2','v3');FAMILIES=('coal_measures','ironstone','copper_bloom','tin_quartz','brassroot','evaporite_beds','hotstone','black_shale');N=51
-hostpath=Path(json.loads((SRC/'v1/manifest.json').read_text())['host']);host=Image.open(hostpath).convert('RGB');assert host.size==(16,16)
+hostpath=ROOT.parents[2]/'art/host-textures/minecraft-1.20.1/stone.png'
+for version in ('v1','v2','v3'):
+ expected=json.loads((SRC/version/'manifest.json').read_text())['host_sha256']
+ if hashlib.sha256(hostpath.read_bytes()).hexdigest()!=expected:raise ValueError(f'{version}: tracked stone host digest mismatch: {hostpath}')
+host=Image.open(hostpath).convert('RGB')
+if host.size!=(16,16):raise ValueError(f'{hostpath}: expected 16×16 host, got {host.size}')
 
 def host_mask(shape,seed):
  # Keep the drawn cluster silhouettes, but phase-shift the inclusions so a core isn't a negative of its own margin.
@@ -23,7 +30,7 @@ for v in VERS:
  for name in FAMILIES:
   rim=f'{name}_margin.png';solid=f'{name}_solid.png';shutil.copyfile(src/'16x16'/rim,out/rim);ore=Image.open(src/'16x16'/solid).convert('RGB');alpha=Image.open(src/'overlays'/f'{name}.png').getchannel('A');m=host_mask(alpha,name+v);mix=Image.composite(host,ore,m);mix.save(out/solid);m.save(ms/f'{name}.png');assert mix.size==(16,16) and m.histogram()[255]==N and (out/rim).read_bytes()==(src/'16x16'/rim).read_bytes();assert all(c==(h if flag else o) for c,h,o,flag in zip(mix.get_flattened_data(),host.get_flattened_data(),ore.get_flattened_data(),m.get_flattened_data()));assert mix.tobytes() not in seen;seen.add(mix.tobytes());rows[v][name]={'margin_ore_texels':alpha.histogram()[255],'core_host_texels':N,'core_original_texels':256-N,'original_core_sha256':hashlib.sha256((src/'16x16'/solid).read_bytes()).hexdigest()}
 assert len(seen)==24
-(ROOT/'manifest.json').write_text(json.dumps({'source':str(SRC),'host':str(hostpath),'host_sha256':hashlib.sha256(hostpath.read_bytes()).hexdigest(),'variants':rows},indent=2)+'\n')
+(ROOT/'manifest.json').write_text(json.dumps({'source':str(SRC),'host':hostpath.relative_to(ROOT.parents[2]).as_posix(),'host_sha256':hashlib.sha256(hostpath.read_bytes()).hexdigest(),'variants':rows},indent=2)+'\n')
 
 def font(n,b=False,mono=False):return ImageFont.truetype('/usr/share/fonts/truetype/liberation/Liberation'+('Mono' if mono else 'Sans')+('-Bold.ttf' if b else '-Regular.ttf'),n)
 bg='#101516';fg='#edf0e8';muted='#a8b8b6';accent='#e1ae78';im=Image.new('RGB',(1776,1024),bg);d=ImageDraw.Draw(im)

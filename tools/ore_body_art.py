@@ -1,13 +1,17 @@
 """Build or verify native ore textures from selected art and archived masters."""
+if not __debug__:
+    raise SystemExit('Art verification requires assertions; run Python without -O or PYTHONOPTIMIZE')
 
 import argparse
 import hashlib
+import io
 import json
 from pathlib import Path
 
 from PIL import Image, ImageColor
 
 from generate_exposure_models import ASSETS, FAMILIES, ROOT
+from ore_art_paths import retired_paths
 
 ART = ROOT / 'art/ore-material'
 TEX = ASSETS / 'textures'
@@ -94,8 +98,12 @@ def emit(dest, write, *, image=None, source=None):
         dest.parent.mkdir(parents=True, exist_ok=True)
         if source:
             dest.write_bytes(source.read_bytes())
-        elif not dest.exists() or read_pixels(dest) != image.tobytes():
-            image.save(dest)
+        else:
+            encoded = io.BytesIO()
+            image.save(encoded, format='PNG', compress_level=6, optimize=False)
+            canonical = encoded.getvalue()
+            if not dest.exists() or dest.read_bytes() != canonical:
+                dest.write_bytes(canonical)
     if source:
         assert dest.read_bytes() == source.read_bytes(), dest
     else:
@@ -278,10 +286,7 @@ def reviewed_inventory(review, chunks, concentrates, write):
 
 
 def retired_textures():
-    return [p for p in TEX.rglob('*.png')
-            if p.stem == RETIRED_CONCENTRATE
-            or any(part.removesuffix('.png').endswith(RETIRED_FAMILIES)
-                   for part in p.relative_to(TEX).parts)]
+    return list(retired_paths(TEX, RETIRED_FAMILIES, RETIRED_CONCENTRATE))
 
 
 def verify_runtime_inventory():

@@ -4,6 +4,8 @@ Pass the pack's ADLODS config directory, exact mod/dependency jars and an instal
 """
 import argparse,hashlib,json,os,queue,re,shutil,socket,subprocess,threading,time
 from pathlib import Path
+from gallery_contract import record_gallery_completion, wait_for_clean_stop
+
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('out',type=Path);p.add_argument('--libraries',required=True,type=Path);p.add_argument('--args',default='libraries/net/minecraftforge/forge/1.20.1-47.4.22/unix_args.txt');p.add_argument('--config',required=True,type=Path);p.add_argument('--jars',nargs='+',required=True,type=Path);p.add_argument('--accept-eula',required=True,action='store_true');args=p.parse_args()
 out=args.out.resolve();out.mkdir(exist_ok=False);(out/'mods').mkdir();(out/'libraries').symlink_to(args.libraries.resolve());shutil.copytree(args.config,out/'config/adlods');hashes={}
 for config_name in ('fml.toml','adlods-common.toml','forgeendertech-common.toml'):
@@ -63,8 +65,20 @@ def boot(round):
                     y={'ghostpitch':-96,'embercrown':58}.get(family,192)
                     reach=24 if family=='ghostpitch' else 15
                     send(f'forceload add {x-16} {z-16} {x+15} {z+15}');
-                    # fill occurs on the server thread, after the forceload tickets go full.
-                    time.sleep(.5)
+                    # A successful forceload command only schedules tickets; wait for every fill endpoint.
+                    marker = f'GALLERY_LOADED_{i}_{route}'
+                    checks = ' '.join(f'if loaded {cx} {y} {cz}' for cx in (x-16, x+15) for cz in (z-16, z+15))
+                    load_deadline = time.monotonic() + 45
+                    while True:
+                        remaining = load_deadline - time.monotonic()
+                        if remaining <= 0:
+                            raise TimeoutError(f'Gallery chunks did not load for {family}/{route}')
+                        send(f'execute {checks} run say {marker}')
+                        try:
+                            wait(f'[Server] {marker}', min(1, remaining))
+                            break
+                        except TimeoutError:
+                            continue
                     hosts={'ghostpitch':[(-16,'andesite'),(0,'deepslate')],
                            'embercrown':[(-16,'sandstone'),(0,'stone')]}.get(family,[(-16,'andesite'),(0,'stone')])
                     for dx,rock in hosts:
@@ -76,10 +90,14 @@ def boot(round):
                         send(f'place feature ore_deposits:{family} {x} {y} {z}');wait(f'Placed "ore_deposits:{family}"',30)
                     locations.append({'family':family,'route':route,'center':[x,y,z],'bounds':[x-16,y-reach,z-16,x+15,y+reach,z+15]})
             (out/'locations.json').write_text(json.dumps(locations,indent=2))
-        send('save-all flush');wait('Saved the game');send('stop');assert proc.wait(timeout=90)==0
+        send('save-all flush');wait('Saved the game');send('stop')
+        wait_for_clean_stop(proc, round)
     finally:
         if proc.poll() is None:
             try:send('stop');proc.wait(timeout=30)
             except (OSError,subprocess.TimeoutExpired):proc.terminate();proc.wait(timeout=30)
         t.join(3)
+    if t.is_alive():
+        raise RuntimeError(f'Gallery boot {round} output did not drain')
 boot(0);boot(1)
+record_gallery_completion(out)

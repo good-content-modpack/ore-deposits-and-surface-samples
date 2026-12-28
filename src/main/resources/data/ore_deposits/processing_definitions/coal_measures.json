@@ -22,7 +22,8 @@
         {
           "material": "iron",
           "grade": "trace",
-          "nominal_chance": 0.2
+          "nominal_chance": 0.2,
+          "guaranteed_count": 1
         }
       ]
     },

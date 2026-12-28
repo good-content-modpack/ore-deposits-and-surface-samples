@@ -22,7 +22,8 @@
         {
           "material": "nickel",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         }
       ]
     },

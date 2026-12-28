@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -62,9 +63,7 @@ public final class ExcavatedExposureProvider implements ResourceProvider {
                 };
                 if (mask != null) {
                     var overlay = new ResourceLocation("ore_deposits", "block/gem_overlays/" + mask);
-                    consumer.accept(ore, List.of(face -> (host, ignored) -> Pair.of(
-                            new ExposureOverlaySource(List.of(host.apply(source -> source),
-                                    new TextureReaderSource.Builder().setPath(overlay).build())), List.of(overlay))));
+                    consumer.accept(ore, List.of(face -> (host, ignored) -> composeAnimated(host::apply, overlay)));
                     continue;
                 }
             }
@@ -81,17 +80,25 @@ public final class ExcavatedExposureProvider implements ResourceProvider {
         }
     }
 
+    private static Pair<TexSource, List<ResourceLocation>> composeAnimated(
+            Function<TextureProducer.SourceWrapper, TexSource> host, ResourceLocation overlay) {
+        Map<String, AnimationSplittingSource.TimeAwareSource> frames = new LinkedHashMap<>();
+        TextureProducer.SourceWrapper capture = source -> {
+            String name = "host" + frames.size();
+            frames.put(name, new AnimationSplittingSource.TimeAwareSource(source.cached(), 1));
+            return new AnimationFrameCapture.Builder().setCapture(name).build();
+        };
+        TexSource composite = new ExposureOverlaySource(List.of(host.apply(capture),
+                new TextureReaderSource.Builder().setPath(overlay).build()));
+        return Pair.of(new AnimationSplittingSource.Builder().setSources(frames)
+                .setGenerator(composite).build(), List.of(overlay));
+    }
+
     /** Also marks precisely those generated models that need the exposure loader. */
     public record ExposureFaces(String family, ResourceLocation overlay) implements TexFaceProvider {
         @Override
         public TextureProducer get(Face face) {
             return (newHost, oldHost) -> {
-                Map<String, AnimationSplittingSource.TimeAwareSource> frames = new LinkedHashMap<>();
-                dev.lukebemish.excavatedvariants.api.client.TextureProducer.SourceWrapper capture = source -> {
-                    String name = "host" + frames.size();
-                    frames.put(name, new AnimationSplittingSource.TimeAwareSource(source.cached(), 1));
-                    return new AnimationFrameCapture.Builder().setCapture(name).build();
-                };
                 // On SubWild's molten host the lower cube already draws the original stone
                 // (with different top/side textures on basalt and sandstone). The upper cube
                 // must contribute only animated lava at host pixels and opaque approved ore
@@ -99,14 +106,10 @@ public final class ExcavatedExposureProvider implements ResourceProvider {
                 var stack = newHost instanceof dev.lukebemish.excavatedvariants.api.client.NamedTextureProvider named
                         ? named.getUsedTextures() : List.of();
                 var lava = new ResourceLocation("subwild", "block/lava_overlay");
-                TexSource host;
                 if (stack.size() == 2 && stack.contains(lava)) {
-                    host = capture.wrap(new TextureReaderSource.Builder().setPath(lava).build());
-                } else host = newHost.apply(capture);
-                TexSource composite = new ExposureOverlaySource(List.of(host,
-                        new TextureReaderSource.Builder().setPath(overlay).build()));
-                return Pair.of(new AnimationSplittingSource.Builder().setSources(frames)
-                        .setGenerator(composite).build(), List.of(overlay));
+                    return composeAnimated(capture -> capture.wrap(new TextureReaderSource.Builder().setPath(lava).build()), overlay);
+                }
+                return composeAnimated(newHost::apply, overlay);
             };
         }
     }

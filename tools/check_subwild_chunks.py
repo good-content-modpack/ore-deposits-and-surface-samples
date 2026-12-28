@@ -15,6 +15,23 @@ from generate_subwild_hosts import hosts
 FAMILIES = 'ironstone copper_bloom coal_measures tin_quartz brassroot black_shale ghostpitch embercrown highland_skarn'.split()
 
 
+def read_chunk(raw, offset, witness):
+    length = int.from_bytes(raw[offset:offset + 4], 'big')
+    if offset + 5 > len(raw) or length < 1 or offset + 4 + length > len(raw):
+        raise ValueError(f'{witness}: invalid region record bounds')
+    if raw[offset + 4] != 2:
+        raise ValueError(f'{witness}: expected zlib region compression, got {raw[offset + 4]}')
+    return nbtlib.File.parse(io.BytesIO(zlib.decompress(raw[offset + 5:offset + 4 + length])))
+
+
+def count_variant(values, neighbors, exposed, palette, variant, host):
+    ore_ids = [i for i, block in enumerate(palette) if block == variant]
+    host_ids = [i for i, block in enumerate(palette) if block == host]
+    ore = np.isin(values, ore_ids)
+    lining = np.logical_or.reduce([np.isin(v, host_ids) for v in neighbors])
+    return int(np.count_nonzero(ore)), int(np.count_nonzero(ore[1:-1, 1:-1, 1:-1] & exposed & lining))
+
+
 def check(world):
     substrates = {f'{ns}_{path}': f'{ns}:{path}' for ns, path in hosts()}
     substrates.update({k: f'minecraft:{k}' for k in ['gravel', 'basalt', 'blackstone']})
@@ -39,9 +56,7 @@ def check(world):
             off = int.from_bytes(raw[i*4:i*4+3], 'big') * 4096
             if not off:
                 continue
-            length = int.from_bytes(raw[off:off+4], 'big')
-            assert raw[off+4] == 2, 'expected zlib region'
-            chunk = nbtlib.File.parse(io.BytesIO(zlib.decompress(raw[off+5:off+4+length])))
+            chunk = read_chunk(raw, off, f'{path} slot {i}')
             if chunk['Status'] != 'minecraft:full':
                 continue
             chunks += 1
@@ -65,15 +80,11 @@ def check(world):
                 exposed = np.logical_or.reduce([np.isin(v,air) for v in neighbors])
                 for variant in found:
                     host, ore = targets[variant]
-                    value = palette.index(variant)
-                    count = int(np.count_nonzero(a == value))
+                    count, face_count = count_variant(a, neighbors, exposed, palette, variant, host)
                     if count:
                         natural[host,ore] += count
-                    if host in palette:
-                        lining = np.logical_or.reduce([v == palette.index(host) for v in neighbors])
-                        count = int(np.count_nonzero((a[1:-1,1:-1,1:-1] == value) & exposed & lining))
-                        if count:
-                            visible[host,ore] += count
+                    if face_count:
+                        visible[host,ore] += face_count
     print(chunks, 'full chunks;', sum(natural.values()), 'natural blocks across', len(natural), 'pairs;', sum(visible.values()), 'exposed beside matching host across', len(visible), 'pairs')
     for ore in FAMILIES:
         print(ore, 'natural', sum(n for (h,f),n in natural.items() if f==ore), 'exposed', sum(n for (h,f),n in visible.items() if f==ore))

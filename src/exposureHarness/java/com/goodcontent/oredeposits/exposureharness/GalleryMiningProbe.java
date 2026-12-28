@@ -38,14 +38,14 @@ public final class GalleryMiningProbe {
         final ServerLevel level;
         final int zEnd;
         BlockPos feet,target;
-        int wait,stone,cores,margins,advances;
+        int wait,stone,cores,margins,coreDrops,marginDrops,advances;
         float progress;
         Trial(ServerLevel level,JsonObject row,int index) {
             this.level=level;family=row.get("family").getAsString();route=row.get("route").getAsString();
             var c=row.getAsJsonArray("center");int x=c.get(0).getAsInt(),y=c.get(1).getAsInt(),z=c.get(2).getAsInt();zEnd=z+15;
             BlockPos first=null;
             // Select the central approach through the first real ore, moving parallel to +Z.
-            for(int k=z-16;k<=zEnd;k++){var p=new BlockPos(x,y,k);if(isOre(p)){first=p;break;}}
+            for(int k=z-16;k<=zEnd;k++){var p=new BlockPos(x,y,k);if(isOre(p)||isOre(p.above())){first=p;break;}}
             if(first==null)throw new IllegalStateException("No central clue in "+row);
             feet=first.north();level.setBlockAndUpdate(feet,Blocks.AIR.defaultBlockState());level.setBlockAndUpdate(feet.above(),Blocks.AIR.defaultBlockState());
             var profile=new GameProfile(UUID.nameUUIDFromBytes((family+route).getBytes(java.nio.charset.StandardCharsets.UTF_8)),"Gallery"+index);
@@ -60,10 +60,10 @@ public final class GalleryMiningProbe {
             var bounds=new AABB(target).inflate(1);level.getEntitiesOfClass(ItemEntity.class,bounds).forEach(ItemEntity::discard);
             boolean ore=isOre(target),core=ore&&state.is(com.goodcontent.oredeposits.registry.ModBlocks.core(family));
             if(!player.gameMode.destroyBlock(target))throw new IllegalStateException("Could not mine "+target);
-            if(ore){var expected=ForgeRegistries.ITEMS.getValue(new ResourceLocation("ore_deposits","ore_chunk_"+family));int drops=level.getEntitiesOfClass(ItemEntity.class,bounds).stream().map(ItemEntity::getItem).filter(s->s.is(expected)).mapToInt(ItemStack::getCount).sum();if(core ? drops < 2 || drops > 4 : drops != 1)throw new IllegalStateException("Unexpected yield at "+target+" from "+state+", tool="+player.getMainHandItem()+", correct="+player.hasCorrectToolForDrops(state)+", ticking="+level.isPositionEntityTicking(target)+", actual="+level.getEntitiesOfClass(ItemEntity.class,bounds).stream().map(ItemEntity::getItem).toList()+", expected="+expected);if(core)cores++;else margins++;}else stone++;
+            if(ore){var expected=ForgeRegistries.ITEMS.getValue(new ResourceLocation("ore_deposits","ore_chunk_"+family));int drops=level.getEntitiesOfClass(ItemEntity.class,bounds).stream().map(ItemEntity::getItem).filter(s->s.is(expected)).mapToInt(ItemStack::getCount).sum();if(core ? drops < 2 || drops > 4 : drops != 1)throw new IllegalStateException("Unexpected yield at "+target+" from "+state+", tool="+player.getMainHandItem()+", correct="+player.hasCorrectToolForDrops(state)+", ticking="+level.isPositionEntityTicking(target)+", actual="+level.getEntitiesOfClass(ItemEntity.class,bounds).stream().map(ItemEntity::getItem).toList()+", expected="+expected);if(core){cores++;coreDrops+=drops;}else{margins++;marginDrops+=drops;}}else stone++;
             level.getEntitiesOfClass(ItemEntity.class,bounds).forEach(ItemEntity::discard);target=null;progress=0;wait=5;
         }
-        JsonObject report(){var r=new JsonObject();r.addProperty("family",family);r.addProperty("route",route);r.addProperty("core_drops",cores);r.addProperty("margin_drops",margins);r.addProperty("waste_rock_mined",stone);r.addProperty("meters_advanced",advances);return r;}
+        JsonObject report(){var r=new JsonObject();r.addProperty("family",family);r.addProperty("route",route);r.addProperty("core_drops",coreDrops);r.addProperty("margin_drops",marginDrops);r.addProperty("core_blocks_mined",cores);r.addProperty("margin_blocks_mined",margins);r.addProperty("waste_rock_mined",stone);r.addProperty("meters_advanced",advances);return r;}
     }
     @SubscribeEvent public static void start(ServerStartedEvent e) throws Exception {
         if(!Boolean.getBoolean("geology.disposableMiningTrial"))return;

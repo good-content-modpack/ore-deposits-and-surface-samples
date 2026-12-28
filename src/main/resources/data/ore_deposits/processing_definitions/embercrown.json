@@ -22,37 +22,44 @@
         {
           "material": "lead",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "titanium",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 1
         },
         {
           "material": "nickel",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "cobalt",
           "grade": "trace",
-          "nominal_chance": 0.2
+          "nominal_chance": 0.2,
+          "guaranteed_count": 1
         },
         {
           "material": "iron",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "osmium",
           "grade": "minor",
-          "nominal_chance": 0.5
+          "nominal_chance": 0.5,
+          "guaranteed_count": 1
         },
         {
           "material": "sulfur",
           "grade": "major",
-          "nominal_chance": 1.0
+          "nominal_chance": 1.0,
+          "guaranteed_count": 2
         }
       ]
     },

@@ -161,7 +161,7 @@ public final class GenerateDepositTextures {
         return mask.toString();
     }
 
-    private static void preview(
+    static void preview(
             Path root, String family, int variant, Path master, Path output
     ) throws IOException {
         if (!ARCHIVED_FAMILIES.contains(family)) throw new IOException("unknown family " + family);
@@ -173,7 +173,7 @@ public final class GenerateDepositTextures {
             for (String face : FACES) {
                 String prefix = host.equals("stone") ? "" : "deepslate_";
                 Path path = output.resolve(prefix + family + "_" + variant + "_" + face + ".png");
-                ImageIO.write(composite(hosts.forFace(host, face), overlay), "png", path.toFile());
+                writePreview(composite(hosts.forFace(host, face), overlay), path);
             }
         }
         System.out.println("previewed " + family + " variant " + variant + " with "

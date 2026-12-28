@@ -22,6 +22,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 @Mod.EventBusSubscriber(modid="better_ore_exposure_probe", value=Dist.CLIENT)
 public final class HostedFaceProbe {
     private static boolean done;
+    static ResourceLocation layeredDiagnosticModel(ResourceLocation hostedBlock,int slot) {
+        return new ResourceLocation(hostedBlock.getNamespace(),"models/block/"+hostedBlock.getPath()+"_"+slot+".json");
+    }
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent e) throws Exception {
         var mc=Minecraft.getInstance();String report=System.getProperty("geology.faceReport");
         if(done||report==null||e.phase!=TickEvent.Phase.END||!(mc.screen instanceof TitleScreen)||mc.getOverlay()!=null)return;
@@ -106,7 +109,8 @@ public final class HostedFaceProbe {
             int layered=0;
             if (Boolean.getBoolean("geology.checkLayered")) for(var def:ModBlocks.oreDefinitions())for(String host:java.util.List.of("andesite","basalt","blackstone","diorite","granite","obsidian","red_sandstone","sandstone","smooth_red_sandstone","smooth_sandstone","stone")){
                 String family=def.id();var rock=ForgeRegistries.BLOCKS.getValue(new ResourceLocation("subwild:molten_"+host));
-                var block=ForgeRegistries.BLOCKS.getValue(new ResourceLocation("excavated_variants:subwild_molten_"+host+"_"+family));
+                var blockId=new ResourceLocation("excavated_variants:subwild_molten_"+host+"_"+family);
+                var block=ForgeRegistries.BLOCKS.getValue(blockId);
                 for(int slot=0;slot<3;slot++)try(var stream=mc.getResourceManager().open(new ResourceLocation("ore_deposits","textures/block/body/overlays/"+family+"/margin_"+slot+".png"));NativeImage overlay=NativeImage.read(stream)){
                     for(var d:Direction.values()){
                         var expected=quads(mc,rock.defaultBlockState(),d);var ore=quads(mc,block.defaultBlockState().setValue(ExposureState.STYLE,slot),d);
@@ -114,7 +118,7 @@ public final class HostedFaceProbe {
                         for(int frame=0;frame<3;frame++)for(int x=0;x<16;x++)for(int y=0;y<16;y++){
                             int local=overlay.getPixelRGBA(x,y);if(local>>>24==0)local=over(expected,frame,x,y);
                             if(over(ore,frame,x,y)!=local){
-                                var id=new ResourceLocation("excavated_variants","models/block/subwild_molten_"+host+"_"+family+"_0.json");
+                                var id=layeredDiagnosticModel(blockId,slot);
                                 var model=mc.getResourceManager().getResource(id);if(model.isPresent())try(var stream2=model.get().open()){Files.write(Path.of(report+".json"),stream2.readAllBytes());}
                                 throw new AssertionError(family+" "+host+" frame="+frame+" layered host mismatch: slot="+slot+" "+d+" pixel="+x+","+y+" actual="+Integer.toHexString(over(ore,frame,x,y))+" expected="+Integer.toHexString(local)+" ore="+describe(ore,x,y)+" host="+describe(expected,x,y));
                             }

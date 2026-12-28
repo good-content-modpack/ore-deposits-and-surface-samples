@@ -1,7 +1,9 @@
 package com.goodcontent.oredeposits.compat.emi;
 
 import com.goodcontent.oredeposits.compat.ExcavatedVariantSupport;
-import com.goodcontent.oredeposits.registry.ModItems;
+import com.goodcontent.oredeposits.compat.ExcavatedReassemblyRecipe;
+import com.goodcontent.oredeposits.compat.ExcavatedSeparationRecipe;
+import com.goodcontent.oredeposits.ore.ProcessingMode;
 import com.goodcontent.oredeposits.registry.ModBlocks;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
@@ -18,7 +20,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -28,7 +29,8 @@ import java.util.List;
 @EmiEntrypoint
 public final class GeologyEmiPlugin implements EmiPlugin {
     @Override public void register(EmiRegistry registry) {
-        if (ModItems.usesPackNuggets()) {
+        var level = Minecraft.getInstance().level;
+        if (level != null && ProcessingMode.usesPackNuggets(registry.getRecipeManager(), level.registryAccess())) {
             // Keep saved items registered and usable in one-way recovery recipes.
             registry.removeEmiStacks(stack -> {
                 ResourceLocation key = stack.getId();
@@ -57,7 +59,7 @@ public final class GeologyEmiPlugin implements EmiPlugin {
             var grid = grid();
             String suffix = itemId.getNamespace() + "/" + itemId.getPath();
             grid.setItem(0, new ItemStack(item));
-            if (separation instanceof CraftingRecipe split && split.matches(grid, level)) {
+            if (separation instanceof ExcavatedSeparationRecipe split && split.matches(grid, level)) {
                 var output = split.assemble(grid, level.registryAccess());
                 var returned = split.getRemainingItems(grid).get(0);
                 if (!output.isEmpty()) {
@@ -75,7 +77,7 @@ public final class GeologyEmiPlugin implements EmiPlugin {
             grid.clearContent();
             grid.setItem(0, chunk.copy());
             grid.setItem(1, rock.copy());
-            if (reassembly instanceof CraftingRecipe join && join.matches(grid, level)) {
+            if (reassembly instanceof ExcavatedReassemblyRecipe join && join.matches(grid, level)) {
                 var output = join.assemble(grid, level.registryAccess());
                 if (!output.isEmpty()) {
                     registry.addRecipe(new HostedRecipe(

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Synthetic adversarial checks for the exposure-only native diagnostic classifier."""
+import json
+import sys
 import tempfile
 from pathlib import Path
 import unittest
@@ -27,6 +29,48 @@ class ExposureDiagnosticsTest(unittest.TestCase):
 
     def verdict(self, lines, **metadata):
         return audit.classify('\n'.join(lines) + '\n', dict(self.meta, **metadata))
+
+    def test_cli_writes_fail_receipt_for_wrong_json_shapes(self):
+        log = self.cwd / 'native-round-1.log'
+        log.write_text('[12:34:56] [main/INFO] ready\n')
+        request = self.cwd / 'request.json'
+        output = self.cwd / 'result.json'
+        for payload in (None, [], {'schema': audit.LAUNCH_SCHEMA, 'side': 'server', 'round': 1, 'family': []}):
+            with self.subTest(payload=payload):
+                output.write_text('{"status":"pass"}')
+                request.write_text(json.dumps(payload))
+                with patch.object(sys, 'argv', ['diagnostics', '--log', str(log), '--metadata', str(request), '--output', str(output)]):
+                    self.assertEqual(1, audit.main())
+                result = json.loads(output.read_text())
+                self.assertEqual('fail', result['status'])
+                self.assertTrue(result['metadata_errors'])
+
+    def test_manifest_mod_id_prevents_absent_provider_exemption(self):
+        raw = dict(schema=audit.LAUNCH_SCHEMA, side='server', profile='isolated-userdev', round=1,
+                   family='tin_quartz', forge_version='47.4.13', minecraft_version='1.20.1',
+                   initial_absent_configs=[], server_loopback=True, online_mode=False,
+                   provider_mods=['minecraft', 'born_in_chaos_v1'])
+        log = self.cwd / 'native-round-1.log'
+        with patch.object(audit, '_pinned_asset_proof', return_value={}):
+            meta = audit.normalize_launch_metadata(raw, log)
+            diagnostic = warning('main', 'mixin/', audit.PSEUDO)
+            self.assertEqual('fail', audit.classify(diagnostic + '\n', meta)['status'])
+            raw['provider_mods'].pop()
+            meta = audit.normalize_launch_metadata(raw, log)
+            self.assertEqual('pass', audit.classify(diagnostic + '\n', meta)['status'])
+
+    def test_java_property_overrides_cannot_certify_offline_loopback(self):
+        path = self.cwd / 'server.properties'
+        safe = '# Generated comment\r\nonline-mode=false\r\nserver-ip=127.0.0.1\r\nlevel-type=minecraft\\:flat\r\n'
+        path.write_bytes(safe.encode('ascii'))
+        self.assertTrue(audit._offline_verified(self.meta))
+        for extra in ('server-ip: 0.0.0.0', 'server-ip 0.0.0.0', 'server-ip=0.0.0.0',
+                      ' server-ip=0.0.0.0', 'server\\u002dip=0.0.0.0', 'note=foo\\\nserver-ip=0.0.0.0'):
+            with self.subTest(extra=extra):
+                path.write_text(safe + extra + '\n')
+                self.assertFalse(audit._offline_verified(self.meta))
+                with self.assertRaises(ValueError):
+                    audit.fixture_server_properties(path)
 
     def test_exact_client_diagnostics_are_bounded(self):
         module = warning('main', 'ne.mi.fm.lo.mo.ModFileParser/LOADING',

@@ -17,15 +17,23 @@ import time
 import uuid
 import zipfile
 
+from exposure_diagnostics import FAMILIES, fixture_server_properties
+
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / 'run-exposure'
-FAMILIES = ('coal_measures', 'ironstone', 'copper_bloom', 'tin_quartz', 'brassroot',
-            'highland_skarn', 'ghostpitch', 'embercrown', 'black_shale')
 FAMILY = 'copper_bloom'
 
 
 def load(path):
     return json.loads(path.read_text())
+
+
+def signal_group(process, sig):
+    try:
+        os.killpg(process.pid, sig)
+        return True
+    except ProcessLookupError:
+        return False
 
 
 def stop(process, graceful=False):
@@ -42,32 +50,29 @@ def stop(process, graceful=False):
             except (OSError, BrokenPipeError):
                 pass
         else:
-            os.killpg(process.pid, signal.SIGTERM)
+            signal_group(process, signal.SIGTERM)
         try:
             clean_save_exit = process.wait(timeout=90) == 0 and requested_stop
         except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGTERM)
+            signal_group(process, signal.SIGTERM)
             try:
                 process.wait(timeout=15)
             except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
+                killed = signal_group(process, signal.SIGKILL)
                 process.wait(timeout=15)
-                raise RuntimeError('native process required forced termination')
+                if killed:
+                    raise RuntimeError('native process required forced termination')
     # The entire launch owns its process group, including Xvfb and wrapper children.
-    try:
-        os.killpg(process.pid, 0)
-    except ProcessLookupError:
+    if not signal_group(process, 0) or not signal_group(process, signal.SIGTERM):
         return clean_save_exit
-    os.killpg(process.pid, signal.SIGTERM)
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline:
-        try:
-            os.killpg(process.pid, 0)
-        except ProcessLookupError:
+        if not signal_group(process, 0):
             return False
         time.sleep(.2)
-    os.killpg(process.pid, signal.SIGKILL)
-    raise RuntimeError('native launch process group did not finish cleanly')
+    if signal_group(process, signal.SIGKILL):
+        raise RuntimeError('native launch process group did not finish cleanly')
+    return False
 
 
 def launch_metadata(side, round_index, cwd, provider_mods=None):
@@ -94,8 +99,7 @@ def launch_metadata(side, round_index, cwd, provider_mods=None):
     config_paths = [cwd / 'config' / name for name in ('fml.toml', 'hyle-common.toml', 'unearthed-common.toml')]
     config_paths.append(cwd / ('config/forge-client.toml' if side == 'client' else 'world/serverconfig/forge-server.toml'))
     properties = cwd / 'server.properties'
-    server = dict(line.split('=', 1) for line in properties.read_text().splitlines()
-                  if '=' in line and not line.startswith('#')) if side == 'server' else {}
+    server = fixture_server_properties(properties) if side == 'server' else {}
     if side == 'server' and (server.get('server-ip') != '127.0.0.1' or server.get('online-mode') != 'false'
                              or server.get('level-name') != 'world'):
         raise RuntimeError('Native fixture must remain offline and loopback-only with level-name=world')
@@ -163,10 +167,9 @@ def start(side, round_index):
     log = cwd / f'native-round-{round_index}.log'
     (cwd / f'native-round-{round_index}.input.json').write_text(
         json.dumps(launch_metadata(side, round_index, cwd), indent=2) + '\n')
-    output = log.open('w')
-    process = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.PIPE,
-                               stdout=output, stderr=subprocess.STDOUT, text=True, start_new_session=True)
-    output.close()
+    with log.open('x') as output:
+        process = subprocess.Popen(command, cwd=cwd, env=environment, stdin=subprocess.PIPE,
+                                   stdout=output, stderr=subprocess.STDOUT, text=True, start_new_session=True)
     return process, log
 
 
@@ -179,6 +182,43 @@ def wait_server(process, log):
             return
         time.sleep(1)
     raise RuntimeError(f'server startup expired: {log}')
+
+
+def finalize_round(client, server, launched_logs, primary=None):
+    errors = []
+    for process, graceful in ((client, False), (server, True)):
+        try:
+            clean = stop(process, graceful)
+            if graceful and process is not None and not clean:
+                raise RuntimeError('server did not acknowledge a clean shutdown; refusing restart')
+        except Exception as error:
+            errors.append(error)
+    for log in launched_logs:
+        try:
+            verdict = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/exposure_diagnostics.py'),
+                                      '--log', str(log), '--metadata', str(log.with_suffix('.input.json')),
+                                      '--output', str(log.with_suffix('.diagnostics.json'))], check=False)
+            if verdict.returncode != 0:
+                raise RuntimeError(f'strict native diagnostic gate failed: {log}')
+        except Exception as error:
+            errors.append(error)
+    if not errors:
+        return
+    if primary is None:
+        raise ExceptionGroup('Exposure round cleanup or diagnostic failures', errors)
+    for error in errors:
+        primary.add_note(f'Secondary exposure failure: {type(error).__name__}: {error}')
+
+
+def fixture_path(root, family, fixture_id):
+    if fixture_id is not None and (not family or fixture_id in {'server', 'client'}
+                                   or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', fixture_id)):
+        raise ValueError('--fixture-id requires --family and a valid unreserved lowercase fixture name')
+    if family is None:
+        return root / 'run-exposure'
+    if fixture_id is not None:
+        return root / 'run-exposure/named-families' / family / fixture_id
+    return root / 'run-exposure/families' / family
 
 
 def main():
@@ -205,6 +245,7 @@ def main():
     for round_index in range(2):
         server = client = None
         launched_logs = []
+        primary = None
         try:
             print(json.dumps({'phase': 'server_start', 'round': round_index}), flush=True)
             server, server_log = start('server', round_index)
@@ -228,39 +269,24 @@ def main():
             for side, report in (('client', client_report), ('server', server_report)):
                 (RUN / side / f'exposure-probe/round-{round_index}.json').write_text(json.dumps(report, indent=2) + '\n')
             print(json.dumps({'phase': 'round_functional_pass', 'round': round_index}), flush=True)
+        except BaseException as failure:
+            primary = failure
+            raise
         finally:
-            errors = []
-            for process, graceful in ((client, False), (server, True)):
-                try:
-                    clean = stop(process, graceful)
-                    if graceful and process is not None and not clean:
-                        raise RuntimeError('server did not acknowledge a clean shutdown; refusing restart')
-                except Exception as error:
-                    errors.append(str(error))
-            if errors:
-                raise RuntimeError('process cleanup incomplete: ' + '; '.join(errors))
-            for log in launched_logs:
-                verdict = subprocess.run([sys.executable, '-B', str(ROOT / 'tools/exposure_diagnostics.py'),
-                                          '--log', str(log), '--metadata', str(log.with_suffix('.input.json')),
-                                          '--output', str(log.with_suffix('.diagnostics.json'))], check=False)
-                if verdict.returncode != 0:
-                    raise RuntimeError(f'strict native diagnostic gate failed: {log}')
+            finalize_round(client, server, launched_logs, primary)
     print(json.dumps({'status': 'pass', 'family': FAMILY, 'rounds': 2, 'software_rendering': True,
                       'process_cleanup_complete': True, 'strict_diagnostics_passed': True, 'fixture': str(RUN)}), flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--family', choices=FAMILIES, help='use a separate two-round family fixture')
+    parser.add_argument('--family', choices=sorted(FAMILIES), help='use a separate two-round family fixture')
     parser.add_argument('--fixture-id', help='create a new, absent named fixture beneath the selected family')
     arguments = parser.parse_args()
-    if arguments.fixture_id and (not arguments.family or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', arguments.fixture_id)):
-        parser.error('--fixture-id requires --family and a lowercase alphanumeric/hyphen name')
-    if arguments.family:
+    try:
+        RUN = fixture_path(ROOT, arguments.family, arguments.fixture_id)
+    except ValueError as failure:
+        parser.error(str(failure))
+    if arguments.family is not None:
         FAMILY = arguments.family
-        RUN = ROOT / 'run-exposure/families' / FAMILY
-    if arguments.fixture_id:
-        RUN /= arguments.fixture_id
-        if RUN.exists():
-            parser.error('--fixture-id must identify an absent fixture, never retained outputs')
     main()

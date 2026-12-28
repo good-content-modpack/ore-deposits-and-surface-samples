@@ -38,7 +38,9 @@ public final class OreDefinition {
         }
 
         Set<String> seenHosts = new java.util.LinkedHashSet<>();
-        for (VariantDefinition variant : variants) {
+        for (int i = 0; i < variants.size(); i++) {
+            VariantDefinition variant = variants.get(i);
+            if (variant == null) throw new IllegalArgumentException("Ore " + id + " has null variants[" + i + "]");
             variant.validate();
             if (!seenHosts.add(variant.host())) {
                 throw new IllegalArgumentException("Ore " + id + " defines duplicate host " + variant.host());

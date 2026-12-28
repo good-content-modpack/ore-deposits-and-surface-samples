@@ -27,7 +27,9 @@ for i,v in enumerate(versions):
   orig=Image.open(p).convert('RGB');new=Image.open(b/p.name).convert('RGB');diff={k for k,(s,t) in enumerate(zip(orig.get_flattened_data(),new.get_flattened_data())) if s!=t};
   if diff:changed.append((v,p.name));
   if p.stem.endswith('_solid'):
-   hm=Image.open(prev/v/'host-masks'/(p.stem[:-6]+'.png'));assert hm.histogram()[255]==51 and not any(hm.get_flattened_data()[k] for k in diff)
+   family=p.stem.removesuffix('_solid');hm=Image.open(prev/v/'host-masks'/(family+'.png'));host_count=hm.histogram()[255]
+   assert host_count==51 and not any(hm.get_flattened_data()[k] for k in diff)
+   meta['variants'][v][family]['core_original_texels']=256-host_count-len(diff)
   if p.name=='ironstone_solid.png':assert diff=={y*16+x for x,y in spots}
   elif p.name=='coal_measures_margin.png':assert diff=={k for k,h in enumerate(Image.open(ore/v/'overlays/coal_measures.png').getchannel('A').get_flattened_data()) if h}
   elif p.name!='coal_measures_solid.png':assert p.read_bytes()==(b/p.name).read_bytes()

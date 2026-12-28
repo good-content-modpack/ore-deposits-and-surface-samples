@@ -1,4 +1,12 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonParserType
+import groovy.json.JsonSlurper
+import java.io.FilterReader
+import java.io.Reader
+import java.io.StringReader
 import javax.xml.parsers.DocumentBuilderFactory
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 plugins {
@@ -140,11 +148,39 @@ dependencies {
     testImplementation("com.google.code.gson:gson:2.10.1")
 }
 
+class RetireIronstone(source: Reader) : FilterReader(StringReader(transform(source.use { it.readText() }))) {
+    companion object {
+        private val retiredPath = "(?:core_|deepslate_|surface_sample_|crushed_|ore_chunk_|rinsed_|small_ore_chunk_)?ironstone"
+        private val resource = Regex("#?ore_deposits:$retiredPath|#ore_deposits:(?:deposit_ore_blocks|crushed_feeds|deposit_chunks|rinsed_feeds|small_ore_chunks)/ironstone")
+        private val translation = Regex("(?:block|item)\\.ore_deposits\\.$retiredPath")
+
+        private fun retired(entry: Any?): Boolean {
+            val id = if (entry is Map<*, *>) entry["id"] else entry
+            return id is String && (resource.matches(id) || id == "ore:ironstone")
+        }
+
+        private fun retain(value: Any?): Any? = when (value) {
+            is List<*> -> value.filterNot(::retired).map(::retain)
+            is Map<*, *> -> value.filterKeys { it !is String || !translation.matches(it) }.mapValues { retain(it.value) }
+            else -> value
+        }
+
+        fun transform(text: String): String {
+            if (!text.contains("ironstone")) return text
+            // Generated `.json5` modifiers use this parser's JSON5-style comments/keys
+            // subset. Write ordinary JSON, also a valid JSON5 document.
+            val parsed = JsonSlurper().setType(JsonParserType.LAX).parseText(text)
+            return JsonOutput.prettyPrint(JsonOutput.toJson(retain(parsed))) + "\n"
+        }
+    }
+}
+
 tasks.processResources {
-    // Generated aggregate tags and translations have one entry per line.
+    inputs.file(layout.projectDirectory.file("build.gradle.kts")).withPathSensitivity(PathSensitivity.NONE)
+    // Filter whole values, not lines. Compact or reordered generator output is legal.
     filesMatching(listOf("data/*/tags/**/*.json", "assets/ore_deposits/lang/en_us.json",
         "defaultresources/**/non_realistic_ore_item_tags.json5")) {
-        filter { line: String -> if (line.contains("ironstone")) "" else line }
+        filter(RetireIronstone::class.java)
     }
     val props = mapOf(
         "modId" to modId,
@@ -208,16 +244,30 @@ tasks.register("prepareExposureLaunch") {
 }
 
 tasks.named<Jar>("jar") {
+    destinationDirectory = layout.buildDirectory.dir("intermediates/main-jar")
     finalizedBy("reobfJar")
 }
 
-val stageRuntimeJar by tasks.registering(Copy::class) {
+val stageRuntimeJar by tasks.registering {
     group = "build"
     description = "Stages the reobfuscated runtime jar into build/libs using the canonical release filename."
-    dependsOn(tasks.named("reobfJar"))
-    from(layout.buildDirectory.file("reobfJar/output.jar"))
-    into(layout.buildDirectory.dir("libs"))
-    rename { "${base.archivesName.get()}-$version.jar" }
+    val reobf = tasks.named<net.minecraftforge.gradle.userdev.tasks.RenameJarInPlace>("reobfJar")
+    dependsOn(reobf)
+    val source = reobf.flatMap { it.input }
+    val output = layout.buildDirectory.file("libs/${base.archivesName.get()}-$version.jar")
+    inputs.file(source)
+    outputs.file(output)
+    doLast {
+        val sourceFile = source.get().asFile
+        check(sourceFile.isFile && sourceFile.length() > 0) { "Missing reobfuscated runtime JAR: $sourceFile" }
+        val target = output.get().asFile.toPath()
+        Files.createDirectories(target.parent)
+        val temporary = Files.createTempFile(target.parent, ".runtime-", ".jar")
+        try {
+            Files.copy(sourceFile.toPath(), temporary, StandardCopyOption.REPLACE_EXISTING)
+            Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally { Files.deleteIfExists(temporary) }
+    }
 }
 
 tasks.named("assemble") {

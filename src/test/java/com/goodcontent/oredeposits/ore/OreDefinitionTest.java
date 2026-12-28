@@ -40,6 +40,16 @@ final class OreDefinitionTest {
     }
 
     @Test
+    void rejectsNullVariantWithOreAndIndex() {
+        var definition = GSON.fromJson("""
+                {"id":"test_ore","display_name":"Test Ore","variants":[null]}
+                """, OreDefinition.class);
+        var failure = assertThrows(IllegalArgumentException.class, definition::validate);
+        assertTrue(failure.getMessage().contains("test_ore"));
+        assertTrue(failure.getMessage().contains("variants[0]"));
+    }
+
+    @Test
     void rejectsDuplicateVariantHosts() {
         OreDefinition definition = GSON.fromJson("""
                 {
