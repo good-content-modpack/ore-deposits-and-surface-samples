@@ -87,12 +87,12 @@ public final class SalienceTooltips {
         String packProducts() {
             return switch (this) {
                 case COAL_MEASURES -> "Coal + sulfur with wet Andesite.";
-                case COPPER_BLOOM -> "Copper nugget + aluminum with dry Zinc or gold with wet Andesite.";
+                case COPPER_BLOOM -> "Copper nugget + aluminum with dry Zinc or nickel with wet Andesite.";
                 case TIN_QUARTZ -> "Tin nugget + quartz with wet Andesite. Wet Brass can also roll a diamond chip (5%).";
                 case BRASSROOT -> "Zinc nugget + lead with dry Zinc or silver with wet Andesite.";
                 case HIGHLAND_SKARN -> "Tungsten + nickel with dry Andesite or molybdenum with wet Andesite.";
                 case GHOSTPITCH -> "Uranium nugget + lead nugget with wet Brass.";
-                case EMBERCROWN -> "Thorium nugget + cobalt nugget with wet Andesite.";
+                case EMBERCROWN -> "Thorium nugget + calcite shard with wet Andesite.";
                 case BLACK_SHALE -> "Redstone + sand pile with wet Andesite. Haunt sand over soul fire for soul sand.";
             };
         }
